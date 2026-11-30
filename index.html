@@ -1922,7 +1922,7 @@
     text-shadow:0 1px 0 rgba(255,255,255,0.5);
   }
   .paywallcard.theme-premium .paywalllist li::before{
-    content:"✨";
+    content:"★";
     color:initial;
   }
   .paywallcard.theme-premium .paywalllist li{ padding-left:24px; }
@@ -3129,7 +3129,7 @@
   <div class="screen hidden" id="plansScreen">
     <div class="plans-wrap">
       <button type="button" class="plans-topskip" id="plansTopSkipBtn">Fortsett</button>
-      <h2>🎉 Your service is published!</h2>
+      <h2>Your service is published!</h2>
       <p class="plans-sub">Want more people to see it? Pick a boost — or skip it, it's totally optional.</p>
       <div class="plans-grid">
         <button type="button" class="plancard best" id="planPremium">
@@ -3538,7 +3538,7 @@
         <strong>Go Premium</strong>
         <span>Sponsor every service you have — 200%+ more clicks, just €9 a week.</span>
       </div>
-      <button class="premiumbanner-btn" id="goPremiumBtn">✨ €9/week — Go Premium</button>
+      <button class="premiumbanner-btn" id="goPremiumBtn">★ €9/week — Go Premium</button>
     </div>
     <div class="premiummanage hidden" id="premiumManage">
       <span id="premiumManageText"></span>
@@ -3606,7 +3606,7 @@
           <label id="lblProfilePhone">Mobile number</label>
           <input type="tel" maxlength="20" id="profilePhoneInput" autocomplete="off" readonly tabindex="-1">
         </div>
-        <p class="lockednote">🔒 Username and mobile number cannot be changed here.</p>
+        <p class="lockednote">Username and mobile number cannot be changed here.</p>
       </details>
       <p class="loginerror hidden" id="profileErrorMsg"></p>
       <p class="loggedinas hidden" id="profileSuccessMsg"></p>
@@ -3664,8 +3664,8 @@
     </div>
     <div class="chatbody" id="chatBody"></div>
     <div class="chatinputrow">
-      <button type="button" class="chattool" id="chatImgBtn" title="Send a photo" aria-label="Send a photo">📷</button>
-      <button type="button" class="chattool" id="chatFormBtn" title="Request details (address, time…)" aria-label="Request details">📋</button>
+      <button type="button" class="chattool" id="chatImgBtn" title="Send a photo" aria-label="Send a photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button type="button" class="chattool" id="chatFormBtn" title="Request details (address, time…)" aria-label="Request details"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></button>
       <input type="file" id="chatImgInput" accept="image/*" style="display:none">
       <input type="text" id="chatInput" placeholder="Write a message…">
       <button id="chatSendBtn" disabled></button>
@@ -3710,7 +3710,7 @@
 
   <div class="modal-overlay hidden" id="formComposeOverlay" role="dialog" aria-modal="true">
     <div class="modal-card cardPop">
-      <h3>📋 Request details</h3>
+      <h3>Request details</h3>
       <p class="fcsub">Pick what the other person needs to fill in. They get a form in the chat.</p>
       <label class="fcopt"><input type="checkbox" value="address" checked> Full address</label>
       <label class="fcopt"><input type="checkbox" value="date" checked> Date they can come</label>
@@ -5364,7 +5364,7 @@ document.getElementById('chatImgInput').addEventListener('change', (e)=>{
       let q = 0.72, data = canvas.toDataURL('image/jpeg', q);
       while(data.length > 180000 && q > 0.3){ q -= 0.1; data = canvas.toDataURL('image/jpeg', q); }
       if(data.length > 400000){ showToast('That photo is too large — try a smaller one.', null, activeChatLang, 5000); return; }
-      sendChatPayload({ type:'image', image:data, text:'📷 Photo' });
+      sendChatPayload({ type:'image', image:data, text:'Photo' });
     };
     probe.onerror = ()=> showToast('Could not read that photo.', null, activeChatLang, 5000);
     probe.src = reader.result;
@@ -5388,14 +5388,14 @@ document.getElementById('formComposeSend').addEventListener('click', async ()=>{
   if(fields.length === 0){ showToast('Pick at least one thing to ask for.', null, activeChatLang, 3000); return; }
   const note = document.getElementById('formComposeNote').value.trim().slice(0,200);
   document.getElementById('formComposeOverlay').classList.add('hidden');
-  await sendChatPayload({ type:'form', formId:'f' + Date.now(), fields, note, answered:false, text:'📋 Details requested: ' + fields.map(f=>FORM_FIELD_LABELS[f]).join(', ') });
+  await sendChatPayload({ type:'form', formId:'f' + Date.now(), fields, note, answered:false, text:'Details requested: ' + fields.map(f=>FORM_FIELD_LABELS[f]).join(', ') });
 });
 
 function renderFormBubble(bubble, m, myRole, timeStr){
   bubble.classList.add('wide','formcard');
   const mine = m.from === myRole;
   const title = document.createElement('div'); title.className = 'fc-title';
-  title.textContent = mine ? '📋 You asked for details' : '📋 Details requested';
+  title.textContent = mine ? 'You asked for details' : 'Details requested';
   bubble.appendChild(title);
   if(m.note){ const n = document.createElement('div'); n.className = 'fc-note'; n.textContent = m.note; bubble.appendChild(n); }
   if(mine || m.answered){
@@ -5403,7 +5403,7 @@ function renderFormBubble(bubble, m, myRole, timeStr){
     list.textContent = (m.fields || []).map(f=>FORM_FIELD_LABELS[f]).join(' · ');
     bubble.appendChild(list);
     const st = document.createElement('div'); st.className = 'fc-status';
-    st.textContent = m.answered ? '✅ Answered' : '⏳ Waiting for an answer…';
+    st.textContent = m.answered ? '✓ Answered' : 'Waiting for an answer…';
     bubble.appendChild(st);
   } else {
     const inputs = {};
@@ -5439,11 +5439,11 @@ function renderFormBubble(bubble, m, myRole, timeStr){
       btn.disabled = true;
       m.answered = true;
       const summary = Object.keys(answers).map(k => FORM_FIELD_LABELS[k] + ': ' + answers[k]).join(' · ');
-      await sendChatPayload({ type:'formReply', formId:m.formId, answers, text:'📋 Details sent — ' + summary });
+      await sendChatPayload({ type:'formReply', formId:m.formId, answers, text:'Details sent — ' + summary });
     });
     bubble.appendChild(btn); bubble.appendChild(err);
     const warn = document.createElement('div'); warn.className = 'fc-warn';
-    warn.textContent = '🔒 Only share your address with someone you trust.';
+    warn.textContent = 'Only share your address with someone you trust.';
     bubble.appendChild(warn);
   }
   const tm = document.createElement('span'); tm.className = 'ctime'; tm.textContent = timeStr; bubble.appendChild(tm);
@@ -5451,7 +5451,7 @@ function renderFormBubble(bubble, m, myRole, timeStr){
 
 function renderFormReplyBubble(bubble, m, timeStr){
   bubble.classList.add('wide','formcard');
-  const title = document.createElement('div'); title.className = 'fc-title'; title.textContent = '📋 Details';
+  const title = document.createElement('div'); title.className = 'fc-title'; title.textContent = 'Details';
   bubble.appendChild(title);
   Object.keys(m.answers || {}).forEach(k=>{
     const row = document.createElement('div'); row.className = 'fc-answer';
@@ -6481,7 +6481,7 @@ function renderSponsorScreenContent(){
   const card = document.querySelector('#paywallScreen .paywallcard');
   card.classList.toggle('theme-premium', sponsorMode === 'premium');
   if(sponsorMode === 'premium'){
-    bannerBig.textContent = "✨ 200%+ MORE CLICKS ✨";
+    bannerBig.textContent = "★ 200%+ MORE CLICKS ★";
     bannerSmall.textContent = "Every listing you have — boosted, every week";
     badge.textContent = "Boost your whole business";
     title.textContent = "Go Premium";
@@ -7124,7 +7124,7 @@ async function saveChatMessage(){ return true; }
 
 let viewCounts = {};      // listing id -> number of views (public)
 let myPendingList = [];   // this user's listings waiting for admin review
-function viewsLabel(n){ n = Number(n) || 0; return '👁 ' + n.toLocaleString('nb-NO') + (n === 1 ? ' visning' : ' visninger'); }
+function viewsLabel(n){ n = Number(n) || 0; return '◉ ' + n.toLocaleString('nb-NO') + (n === 1 ? ' visning' : ' visninger'); }
 async function loadServices(){
   if(!supabaseConfigured()) return false;
   try{
@@ -7656,7 +7656,7 @@ function renderMyServices(lang){
   if(myPendingList.length){
     const pb = document.createElement('div');
     pb.className = 'pendingbox';
-    pb.innerHTML = '⏳ <strong>Under gjennomgang:</strong> ' + myPendingList.map(x => escapeHtml(x.name)).join(', ') +
+    pb.innerHTML = '<strong>Under gjennomgang:</strong> ' + myPendingList.map(x => escapeHtml(x.name)).join(', ') +
       '<br>The listing is hidden and becomes visible once an administrator approves it.';
     list.appendChild(pb);
   }

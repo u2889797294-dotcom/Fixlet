@@ -173,17 +173,17 @@ module.exports = async (req, res) => {
       const msg = { time: Date.now(), from: isOwner ? 'owner' : 'customer' };
       const type = p.type;
       if(type === undefined || type === null){ msg.text = str(p.text, 2000); if(!msg.text) return fail(res, 400, 'empty'); }
-      else if(type === 'image'){ const im = dataUrl(p.image, 'image', 400000); if(!im) return fail(res, 400, 'bad_image'); msg.type = 'image'; msg.image = im; msg.text = '📷 Bilde'; }
+      else if(type === 'image'){ const im = dataUrl(p.image, 'image', 400000); if(!im) return fail(res, 400, 'bad_image'); msg.type = 'image'; msg.image = im; msg.text = 'Bilde'; }
       else if(type === 'form'){
         const fields = Array.isArray(p.fields) ? p.fields.filter(f => FORM_FIELDS.includes(f)) : [];
         if(!fields.length) return fail(res, 400, 'bad_form');
         msg.type = 'form'; msg.formId = 'f' + msg.time; msg.fields = fields; msg.note = str(p.note, 200); msg.answered = false;
-        msg.text = '📋 Opplysninger forespurt';
+        msg.text = 'Opplysninger forespurt';
       } else if(type === 'formReply'){
         const answers = {};
         FORM_FIELDS.forEach(k => { if(p.answers && typeof p.answers[k] === 'string') answers[k] = str(p.answers[k], 200); });
         msg.type = 'formReply'; msg.formId = str(p.formId, 40); msg.answers = answers;
-        msg.text = '📋 Opplysninger sendt';
+        msg.text = 'Opplysninger sendt';
         (row[thread] || []).forEach(m => { if(m.type === 'form' && m.formId === msg.formId) m.answered = true; });
       } else return fail(res, 400, 'bad_type');
       row[thread] = (row[thread] || []).concat(msg).slice(-500);
