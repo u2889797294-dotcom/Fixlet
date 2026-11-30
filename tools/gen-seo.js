@@ -151,12 +151,12 @@ ${services.map(s => `<h2>${esc(s.name)}</h2><ul class="links">${cities.map(c => 
 
 const out = p => { fs.mkdirSync(path.dirname(p), { recursive: true }); return p; };
 fs.rmSync(path.join(ROOT, 'tjenester'), { recursive: true, force: true });
-const urls = ['/tjenester/'];
+const urls = ['/', '/tjenester/'];
 fs.writeFileSync(out(path.join(ROOT, 'tjenester/index.html')), hub());
 for (const s of services) for (const c of cities) {
   fs.writeFileSync(out(path.join(ROOT, url(s, c).slice(1), 'index.html')), page(s, c));
   urls.push(url(s, c));
 }
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /tjenester/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(urls.length, 'sider');

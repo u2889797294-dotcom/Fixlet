@@ -13,7 +13,15 @@
      site. This is advisory only (real robots.txt isn't available on this
      hosting), so it's backed up by a client-side check further down that
      actively blocks declared bots and browser-automation tools. -->
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, max-snippet:0">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="description" content="Fixvice is a marketplace for local services in 70 countries. Find a handyman, cleaner, painter or any local help, or list your own service for free.">
+<link rel="canonical" href="https://fixvice.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fixvice">
+<meta property="og:title" content="Fixvice - local services in 70 countries">
+<meta property="og:description" content="Find local help or list your own service. Direct contact, no middleman.">
+<meta property="og:url" content="https://fixvice.com/">
+<meta property="og:image" content="https://fixvice.com/icon-512.png">
 <meta name="GPTBot" content="noindex, nofollow">
 <meta name="ChatGPT-User" content="noindex, nofollow">
 <meta name="Google-Extended" content="noindex, nofollow">
@@ -3733,7 +3741,8 @@
 (function(){
   var ua = navigator.userAgent || '';
   var botPatterns = /bot|crawl|spider|slurp|headless|phantomjs|selenium|puppeteer|playwright|scrapy|curl\/|wget\/|python-requests|go-http-client|java\/|libwww|httpclient|axios\/|node-fetch|okhttp|gptbot|chatgpt-user|ccbot|anthropic-ai|claudebot|claude-web|perplexitybot|bytespider|diffbot|omgili|facebookexternalhit|ia_archiver|semrushbot|ahrefsbot|mj12bot|dotbot|petalbot|yandexbot|bingpreview|applebot/i;
-  var isBlocked = botPatterns.test(ua) || !!navigator.webdriver;
+  var isSearchEngine = /googlebot|google-inspectiontool|bingbot/i.test(ua); // search engines may read the page so Fixvice can be found
+  var isBlocked = !isSearchEngine && (botPatterns.test(ua) || !!navigator.webdriver);
   if(isBlocked){
     document.documentElement.innerHTML =
       '<head><meta charset="utf-8"><title>Access restricted</title>' +
