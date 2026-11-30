@@ -2735,6 +2735,41 @@
   .welcome-text h1{ font-size:clamp(34px,8.5vw,56px); line-height:1.08; font-weight:800; margin:0 0 14px; color:#14213d; letter-spacing:-.02em; }
   .welcome-text p{ font-size:clamp(17px,3.8vw,21px); font-weight:500; margin:0; color:#14213d; }
   .welcome-search{ margin-top:40px; display:flex; align-items:center; gap:12px; width:100%; max-width:640px; padding:10px 10px 10px 20px; border:0; border-radius:999px; background:#fff; box-shadow:0 12px 34px rgba(10,25,35,.28); font:inherit; font-size:17px; color:#4b5870; text-align:left; cursor:pointer; box-sizing:border-box; }
+  /* ---------- Sign up: white, Fixvice colours, one page per step ---------- */
+  body.onsignup, html:has(body.onsignup){ background:#fff; }
+  body.onsignup .logowrap{ background:transparent; }
+  #signupScreen{ min-height:calc(100vh - 150px); background:radial-gradient(900px 420px at 100% -10%, rgba(13,148,136,.13), transparent 60%), radial-gradient(700px 360px at -10% 0%, rgba(59,130,246,.10), transparent 60%), #fff; }
+  .su-wrap{ max-width:420px; margin:0 auto; padding:18px max(20px,env(safe-area-inset-left)) 56px; box-sizing:border-box; color:#0a2540; }
+  .su-top{ display:flex; align-items:center; justify-content:space-between; min-height:36px; margin-bottom:18px; }
+  .su-back{ background:none; border:0; font:inherit; font-size:15px; font-weight:600; color:#425466; cursor:pointer; padding:6px 4px; }
+  .su-back:hover{ color:#0a2540; }
+  .su-progress{ font-size:13px; font-weight:600; color:#6b7c93; }
+  .su-h{ font-size:28px; line-height:1.2; font-weight:700; letter-spacing:-.02em; margin:0 0 8px; color:#0a2540; }
+  .su-opt{ font-size:13px; font-weight:600; color:#0d6b62; background:#e0f5f2; border-radius:999px; padding:3px 9px; vertical-align:middle; letter-spacing:0; margin-left:6px; }
+  .su-sub{ font-size:16px; line-height:1.5; color:#425466; margin:0 0 22px; }
+  .su-label{ display:block; font-size:14px; font-weight:600; color:#3c4257; margin:16px 0 6px; }
+  .su-input{ width:100%; box-sizing:border-box; height:44px; padding:0 12px; border:1px solid #d5dbe1; border-radius:8px; font:inherit; font-size:16px; color:#0a2540; background:#fff; box-shadow:0 1px 1px rgba(10,37,64,.04); }
+  .su-input::placeholder{ color:#9aa7b6; }
+  .su-input:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 4px rgba(13,148,136,.18); }
+  .su-phonerow{ display:grid; grid-template-columns:112px 1fr; gap:8px; }
+  .su-primary{ width:100%; height:46px; margin-top:22px; border:0; border-radius:8px; font:inherit; font-size:16px; font-weight:700; color:#fff; cursor:pointer; background:linear-gradient(135deg,var(--teal),#2f9e8f); box-shadow:0 1px 2px rgba(10,37,64,.18), 0 6px 14px rgba(13,148,136,.25); }
+  .su-primary:hover{ filter:brightness(1.05); } .su-primary:disabled{ opacity:.55; cursor:default; }
+  .su-social{ width:100%; height:44px; margin:0 0 10px; display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; border:1px solid #d5dbe1; border-radius:8px; font:inherit; font-size:15px; font-weight:600; color:#0a2540; cursor:pointer; box-shadow:0 1px 1px rgba(10,37,64,.04); }
+  .su-social:hover{ background:#f6f9fc; }
+  .su-or{ display:flex; align-items:center; gap:12px; color:#8898aa; font-size:13px; margin:14px 0 4px; }
+  .su-or::before,.su-or::after{ content:""; flex:1; height:1px; background:#e3e8ee; }
+  .su-err{ margin:12px 0 0; padding:10px 12px; border-radius:8px; background:#fff1f2; color:#b42318; font-size:14px; line-height:1.4; }
+  .su-hint{ font-size:13.5px; line-height:1.45; color:#6b7c93; margin:10px 0 0; }
+  .su-captcha{ margin-top:18px; }
+  .su-captcha .su-hint{ color:#425466; font-weight:600; margin:0 0 8px; }
+  .su-check{ display:flex; gap:10px; align-items:flex-start; margin-top:18px; font-size:14px; line-height:1.45; color:#425466; }
+  .su-check input{ margin-top:3px; width:18px; height:18px; accent-color:var(--teal); flex:none; }
+  .su-check a, .su-foot a{ color:#0d6b62; font-weight:600; }
+  .su-foot{ margin:22px 0 0; text-align:center; font-size:14px; color:#425466; }
+  .lg-or{ display:flex; align-items:center; gap:12px; color:#8a948f; font-size:13px; margin:16px 0 12px; }
+  .lg-or::before,.lg-or::after{ content:""; flex:1; height:1px; background:#2a2a2a; }
+  .lg-social{ width:100%; height:44px; margin:0 0 10px; display:flex; align-items:center; justify-content:center; gap:10px; background:#111; color:#fff; border:1px solid #2f3432; border-radius:8px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .lg-social:hover{ background:#181c1a; }
   .welcome-auth{ position:absolute; top:22px; right:max(22px,env(safe-area-inset-right)); z-index:6; display:flex; align-items:center; gap:8px; }
   .welcome-auth button{ font:inherit; font-size:15px; font-weight:700; padding:10px 16px; border-radius:999px; cursor:pointer; line-height:1; }
   .welcome-auth .wa-login{ background:rgba(255,255,255,.92); color:#14213d; border:1.5px solid #cfd8dc; }
@@ -2828,6 +2863,11 @@
           <span><strong>Remember your password</strong> – we cannot see it, and a forgotten password has to be reset by us. By creating an account I accept the <a href="#" class="tosinlink">Terms</a> and the <a href="#" class="privinlink">Privacy Policy</a>.</span>
         </label>
         <button class="continuebtn" id="loginSubmitBtn" style="width:100%;" disabled>Log in</button>
+        <div id="lgSocialWrap">
+          <div class="lg-or"><span>or</span></div>
+          <button type="button" class="lg-social" id="lgGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+          <button type="button" class="lg-social" id="lgFacebook"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continue with Facebook</button>
+        </div>
         <p class="loginnote" id="loginHintText">Don't have an account? Tap "Create new account" above.</p>
       </div>
 
@@ -2880,6 +2920,70 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- ===================== SIGN UP (one page per step, white, Fixvice colours) ===================== -->
+  <div class="screen hidden" id="signupScreen">
+    <div class="su-wrap">
+      <div class="su-top">
+        <button type="button" class="su-back" id="suBack" aria-label="Back">‹ Back</button>
+        <span class="su-progress" id="suProgress">Step 1 of 4</span>
+      </div>
+
+      <section class="su-step" id="suStep1">
+        <h1 class="su-h">Create your Fixvice account</h1>
+        <p class="su-sub">Use your email, or continue with Google or Facebook.</p>
+        <div id="suSocial">
+          <button type="button" class="su-social" id="suGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+          <button type="button" class="su-social" id="suFacebook"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continue with Facebook</button>
+          <div class="su-or"><span>or</span></div>
+        </div>
+        <label class="su-label" for="suEmail">Email</label>
+        <input class="su-input" id="suEmail" type="email" maxlength="60" autocomplete="email" placeholder="you@example.com">
+        <label class="su-label" for="suPhone">Mobile number</label>
+        <div class="su-phonerow">
+          <select class="su-input" id="suCC" aria-label="Country code"><option value="" selected disabled>+ ?</option></select>
+          <input class="su-input" id="suPhone" type="tel" maxlength="14" autocomplete="tel-national" placeholder="Mobile number">
+        </div>
+        <p class="su-err hidden" id="suErr1"></p>
+        <button type="button" class="su-primary" id="suNext1">Continue</button>
+        <p class="su-foot">Already have an account? <a href="#" id="suToLogin">Log in</a></p>
+      </section>
+
+      <section class="su-step hidden" id="suStep2">
+        <h1 class="su-h">Choose your username</h1>
+        <p class="su-sub">This is also your show name, the name other people see you as. Max 10 characters.</p>
+        <label class="su-label" for="suUsername">Username</label>
+        <input class="su-input" id="suUsername" type="text" maxlength="10" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. maria77">
+        <p class="su-err hidden" id="suErr2"></p>
+        <button type="button" class="su-primary" id="suNext2">Continue</button>
+      </section>
+
+      <section class="su-step hidden" id="suStep3">
+        <h1 class="su-h">Where are you?</h1>
+        <p class="su-sub">This becomes your country. You go straight to its cities, and the site is shown in its language.</p>
+        <label class="su-label" for="suCountry">Country</label>
+        <select class="su-input" id="suCountry"><option value="" selected disabled>Choose your country</option></select>
+        <p class="su-err hidden" id="suErr3"></p>
+        <button type="button" class="su-primary" id="suNext3">Continue</button>
+      </section>
+
+      <section class="su-step hidden" id="suStep4">
+        <h1 class="su-h">Create a password <span class="su-opt">optional</span></h1>
+        <p class="su-sub" id="suPwSub">A password lets you log in on any phone or computer. You can skip it and add one later in your profile.</p>
+        <label class="su-label" for="suPassword">Password</label>
+        <input class="su-input" id="suPassword" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
+        <p class="su-hint hidden" id="suNoPwNote">Without a password you can only come back on this device, or through Google or Facebook if you used one. Add a password in your profile to log in anywhere.</p>
+        <div class="su-captcha">
+          <p class="su-hint" id="suCaptchaQuestion">Loading a quick check …</p>
+          <input class="su-input" id="suCaptchaAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Answer">
+        </div>
+        <input type="text" id="suWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <label class="su-check"><input type="checkbox" id="suAck"><span>I accept the <a href="#" class="tosinlink">Terms</a> and the Privacy policy.</span></label>
+        <p class="su-err hidden" id="suErr4"></p>
+        <button type="button" class="su-primary" id="suCreate">Create account</button>
+      </section>
+    </div>
   </div>
 
   <!-- ===================== HOME / COUNTRY SELECT (browsing) ===================== -->
@@ -3089,6 +3193,7 @@
         <p><strong>2. What Fixvice is, and what it is not.</strong></p>
         <p>2.1 Fixvice is an online listing platform. It lets individuals and businesses publish Listings for local services in the countries available in the Fixvice country selector, and lets others find, share and contact those Listings.</p>
         <p>2.1a When you open Fixvice without being logged in, you get a start page with a search bar and the buttons "Log in" and "Sign up". When you tap the search bar, you must log in or create an account. When you create an account you choose your country, and you go straight to the cities of that country, with the site shown in the language of that country. Otherwise you go to the page where you choose your country. When you log out, you return to the start page. The countries you can choose from are shown on that page and may change over time.</p>
+        <p>2.1b You can sign up with your email address, or with a Google or Facebook account (we then receive your verified email address from them and nothing else). You also give a mobile number and choose a username, which is the name other people see. A password is optional. If you skip it, you can only sign in again with Google or Facebook, so choose a password if you may lose access to that account. You can add a password later in your profile.</p>
         <p>2.2 Fixvice is only an intermediary that provides the technical platform. Fixvice is not a party to any agreement between an Owner and a Customer, does not employ or represent any Owner, does not perform, supervise, inspect, recommend or guarantee any service, and does not verify the identity, qualifications, licences, insurance, tax status or trustworthiness of any user.</p>
         <p>2.3 Any agreement to perform work, the price, the scope, the schedule, payment for the work itself, and any dispute about the work are strictly between the Owner and the Customer. Fixvice does not collect or handle payment for the services listed on it. Only payments for Boosts and Premium are made through Fixvice.</p>
         <p>2.4 Nothing on Fixvice, including any label such as "Sponsored", any category name or any text written by a user, is advice, a recommendation, an endorsement or a promise of quality.</p>
@@ -4243,6 +4348,7 @@ function t(lang, key){
 /* ---------------- Screen refs ---------------- */
 const screens = {
   login: document.getElementById('loginScreen'),
+  signup: document.getElementById('signupScreen'),
   welcome: document.getElementById('welcomeScreen'),
   home: document.getElementById('homeScreen'),
   terms: document.getElementById('termsScreen'),
@@ -4267,6 +4373,7 @@ function show(name){
   screens[name].classList.remove('hidden');
   document.body.classList.toggle('onwelcome', name === 'welcome');
   document.body.classList.toggle('onlogin', name === 'login');
+  document.body.classList.toggle('onsignup', name === 'signup');
   if(name !== 'welcome'){ try{ localStorage.setItem('fixvice_welcome_seen','1'); }catch(e){} }
   if(name === 'login' && typeof setLoginAcked === 'function'){ try{ setLoginAcked(false); }catch(e){} }
   const logowrap = document.querySelector('.logowrap');
@@ -4303,7 +4410,7 @@ document.querySelector('.logowrap img').addEventListener('click', goToStart);
 document.getElementById('welcomeSearch').addEventListener('click', ()=> requireLogin(()=> show('home'))); // log in first, then straight to the country page
 try{ document.getElementById('wfCountries').textContent = COUNTRIES.length; document.getElementById('wfCountries2').textContent = COUNTRIES.length; }catch(e){}
 document.getElementById('welcomeLoginBtn').addEventListener('click', ()=>{ show('login'); setLoginMode('login'); });
-document.getElementById('welcomeSignupBtn').addEventListener('click', ()=>{ show('login'); setLoginMode('register'); });
+document.getElementById('welcomeSignupBtn').addEventListener('click', ()=> openSignup());
 (function(){
   // Shown every visit until you have logged in; once signed in you go straight to the country page.
   let signedIn = false;
@@ -5688,14 +5795,14 @@ function busyTextFor(path, body){
   const a = body && body.action;
   if(a === 'register') return 'Creating account…';
   if(a === 'login') return 'Logging in…';
-  if(a === 'captcha' || (a === 'updateProfile' && body.country !== undefined && body.displayName === undefined && body.newPassword === undefined)) return null; // silent saves
-  if(a === 'createService') return 'Publiserer tjenesten …';
-  if(a === 'editService' || a === 'updateProfile') return 'Lagrer …';
-  if(a === 'deleteService') return 'Sletter …';
-  if(a === 'deleteAccount') return 'Sletter kontoen …';
+  if(a === 'captcha' || a === 'usernameAvailable' || a === 'oauth' || (a === 'updateProfile' && body.country !== undefined && body.displayName === undefined && body.newPassword === undefined)) return null; // silent saves
+  if(a === 'createService') return 'Publishing your service…';
+  if(a === 'editService' || a === 'updateProfile') return 'Saving…';
+  if(a === 'deleteService') return 'Deleting…';
+  if(a === 'deleteAccount') return 'Deleting account…';
   if(a === 'sendMessage' || a === 'me' || a === 'view') return null; // chat stays instant
   if(typeof a === 'string' && /^(get|list|load|check|poll|fetch)/i.test(a)) return null; // background reads (the 8-second refresh) never show a loading screen
-  return 'Vent litt …';
+  return 'One moment…';
 }
 async function api(path, body){
   const bt = busyTextFor(path, body);
@@ -5725,6 +5832,9 @@ const API_ERRORS = {
   bad_password: 'Password must be at least 8 characters.',
   bad_phone: 'The mobile number is not valid.',
   bad_email: 'The email address is not valid.',
+  no_password: 'This account has no password. Log in with Google or Facebook, or on the device where you created it.',
+  oauth_failed: 'The Google or Facebook sign-in could not be checked. Try again.',
+  oauth_taken: 'That Google or Facebook account already has a Fixvice account. Log in instead.',
   bad_email_domain: 'Please use a real email address (example and throwaway addresses are not allowed).',
   captcha_failed: 'The check was wrong. Answer the new question and try again.',
   too_many_accounts: 'That mobile number or email is already used on other accounts.',
@@ -5886,6 +5996,7 @@ async function loadCaptcha(){
   }catch(e){ q.textContent = 'Could not load the check. Try again in a moment.'; }
 }
 function setLoginMode(mode){
+  if(mode === 'register'){ openSignup(); return; } // creating an account is its own white, step-by-step page
   loginMode = mode;
   if(mode === 'register') loadCaptcha();
   document.getElementById('loginTabLogin').classList.toggle('active', mode === 'login');
@@ -6014,6 +6125,141 @@ document.getElementById('loginSubmitBtn').addEventListener('click', async ()=>{
   }
   } finally { busyEnd(); }
 });
+/* ===================== SIGN UP WIZARD: one page per step ===================== */
+const SU = { step: 1, email: '', cc: '', phone: '', username: '', country: '', oauthToken: '', provider: '' };
+function suShow(n){
+  SU.step = n;
+  for(let i = 1; i <= 4; i++) document.getElementById('suStep' + i).classList.toggle('hidden', i !== n);
+  document.getElementById('suProgress').textContent = 'Step ' + n + ' of 4';
+  document.getElementById('suBack').style.visibility = (n === 1) ? 'hidden' : 'visible';
+  document.querySelectorAll('.su-err').forEach(e=> e.classList.add('hidden'));
+  window.scrollTo(0, 0);
+  const first = document.querySelector('#suStep' + n + ' input:not([type=hidden]):not([tabindex])'); if(first && n !== 1) setTimeout(()=> first.focus(), 50);
+  if(n === 4) suLoadCaptcha();
+}
+function suError(n, msg){ const e = document.getElementById('suErr' + n); e.textContent = msg; e.classList.remove('hidden'); }
+async function suLoadCaptcha(){
+  const q = document.getElementById('suCaptchaQuestion'), inp = document.getElementById('suCaptchaAnswer');
+  inp.value = ''; captchaToken = ''; q.textContent = 'Loading a quick check …';
+  try{
+    const r = await api('auth', { action: 'captcha' });
+    if(r.ok && r.data.token){ captchaToken = r.data.token; q.textContent = 'Quick check so we know you are human: ' + r.data.question; }
+    else q.textContent = 'Could not load the check. Try again in a moment.';
+  }catch(e){ q.textContent = 'Could not load the check. Try again in a moment.'; }
+}
+function openSignup(){
+  pendingOauthIntent = null;
+  document.getElementById('suPassword').value = '';
+  document.getElementById('suAck').checked = false;
+  show('signup'); suShow(SU.oauthToken ? 1 : 1);
+  document.getElementById('suSocial').classList.toggle('hidden', !!SU.oauthToken);
+  const em = document.getElementById('suEmail'); em.value = SU.email || ''; em.readOnly = !!SU.oauthToken;
+}
+// Phone codes + countries
+(function(){
+  const cc = document.getElementById('suCC'), sel = document.getElementById('suCountry');
+  COUNTRIES.slice().sort((a,b)=> a.name.localeCompare(b.name)).forEach(c=>{
+    const dial = (COUNTRY_INFO[c.name] || {}).dial;
+    if(dial){ const o = document.createElement('option'); o.value = dial; o.dataset.country = c.name; o.title = c.name; o.textContent = c.flag + ' ' + dial; cc.appendChild(o); }
+    const o2 = document.createElement('option'); o2.value = c.name; o2.textContent = c.flag + ' ' + c.name; sel.appendChild(o2);
+  });
+  // Guess the phone code from the browser's region (nb-NO -> Norway -> +47); the person can change it.
+  try{
+    const reg = (new Intl.Locale(navigator.language || 'en')).maximize().region;
+    const dn = new Intl.DisplayNames(['en'], { type: 'region' }).of(reg);
+    const o = [...cc.options].find(x=> x.dataset.country === dn || (dn === 'United Kingdom' && x.dataset.country === 'England'));
+    if(o) cc.value = o.value;
+  }catch(e){}
+  document.getElementById('suCountry').addEventListener('change', e=>{ SU.country = e.target.value; });
+})();
+document.getElementById('suBack').addEventListener('click', ()=>{ if(SU.step > 1) suShow(SU.step - 1); });
+document.getElementById('suToLogin').addEventListener('click', e=>{ e.preventDefault(); show('login'); setLoginMode('login'); });
+document.getElementById('suNext1').addEventListener('click', ()=>{
+  const email = document.getElementById('suEmail').value.trim();
+  const cc = document.getElementById('suCC').value, ph = document.getElementById('suPhone').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return suError(1, 'Enter a valid email address.');
+  if(/@(.*\.)?(ex+[a-z]*mple|test|fake|invalid)\.[a-z.]+$/i.test(email)) return suError(1, API_ERRORS.bad_email_domain);
+  if(!cc) return suError(1, 'Choose your country code (+xxx).');
+  if(!isValidPhone(cc + ' ' + ph)) return suError(1, 'Enter a valid mobile number.');
+  SU.email = email; SU.cc = cc; SU.phone = ph;
+  suShow(2);
+});
+document.getElementById('suNext2').addEventListener('click', async ()=>{
+  const u = document.getElementById('suUsername').value.trim();
+  if(!isValidUsername(u, false)) return suError(2, 'Username must be 3–10 characters (letters, numbers, _ . -).');
+  const btn = document.getElementById('suNext2'); btn.disabled = true;
+  try{
+    const r = await api('auth', { action: 'usernameAvailable', username: u });
+    if(!r.ok) return suError(2, apiErrorText(r));
+    SU.username = u; suShow(3);
+  } finally { btn.disabled = false; }
+});
+document.getElementById('suNext3').addEventListener('click', ()=>{
+  if(!document.getElementById('suCountry').value) return suError(3, 'Choose your country.');
+  SU.country = document.getElementById('suCountry').value; suShow(4);
+});
+document.getElementById('suPassword').addEventListener('input', e=>{
+  document.getElementById('suNoPwNote').classList.toggle('hidden', e.target.value !== '' || !!SU.oauthToken);
+});
+document.getElementById('suCreate').addEventListener('click', async ()=>{
+  const pw = document.getElementById('suPassword').value;
+  if(pw !== '' && pw.length < 8) return suError(4, API_ERRORS.bad_password);
+  if(!document.getElementById('suCaptchaAnswer').value.trim()) return suError(4, 'Answer the quick check question.');
+  if(!document.getElementById('suAck').checked) return suError(4, 'Tick the box to accept the Terms.');
+  const btn = document.getElementById('suCreate'); btn.disabled = true;
+  busyStart('Creating account…');
+  try{
+    const r = await api('auth', { action: 'register', country: SU.country, username: SU.username, password: pw, noPassword: pw === '', phone: SU.cc + ' ' + SU.phone, email: SU.email,
+      oauthToken: SU.oauthToken || undefined, captchaToken, captchaAnswer: document.getElementById('suCaptchaAnswer').value.trim(), website: document.getElementById('suWebsite').value });
+    if(!r.ok){
+      suError(4, apiErrorText(r));
+      if(r.data && (r.data.error === 'username_taken' || r.data.error === 'bad_username' || r.data.error === 'reserved_username')){ suShow(2); suError(2, apiErrorText(r)); }
+      else suLoadCaptcha();
+      return;
+    }
+    await completeSignIn(r.data, { mode: 'register', countryName: SU.country });
+    Object.assign(SU, { email: '', cc: '', phone: '', username: '', country: '', oauthToken: '', provider: '' });
+    try{ sessionStorage.removeItem('fixvice_oauth'); }catch(e){}
+  } finally { btn.disabled = false; busyEnd(); }
+});
+/* Shared by sign up, log in and the Google / Facebook return. */
+async function completeSignIn(data, opts){
+  currentUser = Object.assign({}, data.profile, { token: data.token, loginTime: Date.now() });
+  await saveUser(); await loadServices(); await loadPremium();
+  await saveLastLocation();
+  track('login', { mode: opts.mode });
+  const c = opts.countryName ? COUNTRIES.find(x=> x.name === opts.countryName) : null;
+  if(c){ pendingLoginAction = null; enterCountry(c); }
+  else if(pendingLoginAction){ const a = pendingLoginAction; pendingLoginAction = null; a(); }
+  else await goToStart();
+}
+
+/* ===================== GOOGLE / FACEBOOK (through Supabase Auth) ===================== */
+let pendingOauthIntent = null;
+function startOauth(provider){
+  try{ sessionStorage.setItem('fixvice_oauth_intent', provider); }catch(e){}
+  location.href = SUPABASE_URL + '/auth/v1/authorize?provider=' + provider + '&redirect_to=' + encodeURIComponent(location.origin + '/');
+}
+['suGoogle','lgGoogle'].forEach(id=> document.getElementById(id).addEventListener('click', ()=> startOauth('google')));
+['suFacebook','lgFacebook'].forEach(id=> document.getElementById(id).addEventListener('click', ()=> startOauth('facebook')));
+// Coming back from Google / Facebook the browser address holds a one-time token. Ask the server who it is, then log in or continue sign up.
+async function handleOauthReturn(){
+  const h = location.hash || '';
+  if(!/access_token=|error_description=/.test(h)) return false;
+  const q = new URLSearchParams(h.replace(/^#/, ''));
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  if(q.get('error_description')){ show('login'); setLoginMode('login'); showToast('Sign-in with ' + ((sessionStorage.getItem('fixvice_oauth_intent')) || 'Google or Facebook') + ' did not work: ' + q.get('error_description').replace(/\+/g, ' '), null, 'en', 7000); return true; }
+  const token = q.get('access_token');
+  busyStart('Signing in…');
+  try{
+    const r = await api('auth', { action: 'oauth', accessToken: token });
+    if(!r.ok){ show('login'); setLoginMode('login'); showToast(apiErrorText(r), null, 'en', 6000); return true; }
+    if(r.data.status === 'login'){ await completeSignIn(r.data, { mode: 'oauth' }); return true; }
+    SU.oauthToken = token; SU.email = r.data.email; SU.provider = r.data.provider;
+    openSignup(); // new person: email is verified by Google/Facebook, continue with mobile number
+    return true;
+  } finally { busyEnd(); }
+}
 /* Reusable confirmation popup: askConfirm({title,text,yes,no}) -> Promise<boolean>. */
 function askConfirm(opts){
   return new Promise(resolve=>{
@@ -7129,7 +7375,7 @@ let __loadingHidden = false;
 function hideLoadingScreen(){
   const el = document.getElementById('loadingScreen');
   if(el) el.classList.add('done');
-  if(!__loadingHidden){ __loadingHidden = true; setTimeout(()=>{ showTosPopupIfNeeded(); try{ openSharedServiceFromUrl(); }catch(e){ console.error(e); } try{ retryPendingPayment(); }catch(e){} }, 350); }
+  if(!__loadingHidden){ __loadingHidden = true; setTimeout(()=>{ showTosPopupIfNeeded(); try{ openSharedServiceFromUrl(); }catch(e){ console.error(e); } try{ retryPendingPayment(); }catch(e){} try{ handleOauthReturn(); }catch(e){ console.error(e); } }, 350); }
 }
 Promise.allSettled([window.__initServicesP, window.__initUserP]).then(hideLoadingScreen);
 setTimeout(hideLoadingScreen, 8000);

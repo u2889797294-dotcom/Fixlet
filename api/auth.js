@@ -10,7 +10,7 @@ const RESERVED = /(fixvice|fixlet|admin|moderator|support|staff)/;
 function reserved(name){ return RESERVED.test(String(name).toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/[^a-z]/g, '')); }
 function str(v, max){ return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
 function avRow(key){ return 'av_' + key; }
-async function profileOf(a){ const av = await S.sbGetRow(avRow(String(a.username).toLowerCase())); return { username: a.username, displayName: a.displayName || null, bio: a.bio || null, avatar: av || null, phone: a.phone || '', email: a.email || null, country: a.country || null }; }
+async function profileOf(a){ const av = await S.sbGetRow(avRow(String(a.username).toLowerCase())); return { username: a.username, displayName: a.displayName || null, bio: a.bio || null, avatar: av || null, phone: a.phone || '', email: a.email || null, country: a.country || null, hasPassword: !!a.hash }; }
 function fail(res, code, error, extra){ return res.status(code).json(Object.assign({ error }, extra || {})); }
 async function isBanned(key){
   const b = await S.sbGetRow('banned');
@@ -36,17 +36,21 @@ module.exports = async (req, res) => {
       if(wait) return fail(res, 429, 'rate_limited', { retryAfterSec: wait });
       const username = str(b.username, 10), key = username.toLowerCase();
       if(!USERNAME_RE.test(username)) return fail(res, 400, 'bad_username');
-      if(!validPassword(b.password)) return fail(res, 400, 'bad_password');
+      const hasPw = typeof b.password === 'string' && b.password !== '';
+      if(hasPw && !validPassword(b.password)) return fail(res, 400, 'bad_password'); // the password is optional, but if you set one it must be a good one
+      let oauth = null;
+      if(b.oauthToken){ oauth = await S.verifyOauthToken(b.oauthToken); if(!oauth) return fail(res, 400, 'oauth_failed'); if(Object.values(accounts).some(x => x && x.oauth && x.oauth.sub === oauth.sub)) return fail(res, 409, 'oauth_taken'); }
+      if(!hasPw && !oauth && !b.noPassword) return fail(res, 400, 'bad_password');
       const phone = str(b.phone, 20);
       if(!PHONE_RE.test(phone) || !/\d{5,}/.test(phone.replace(/\D/g, ''))) return fail(res, 400, 'bad_phone');
-      const email = str(b.email, 60);
+      const email = oauth ? oauth.email : str(b.email, 60);
       if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, 'bad_email');
       if(email && SP.badEmailDomain(email)) return fail(res, 400, 'bad_email_domain');
       if(reserved(username)) return fail(res, 400, 'reserved_username');
       const spamProb = SP.accountProblem(accounts, username, phone, email); if(spamProb) return fail(res, 400, spamProb);
       if(await isBanned(key)) return fail(res, 403, 'banned');
       if(accounts[key]) return fail(res, 409, 'username_taken');
-      accounts[key] = { username, hash: await S.hashPassword(b.password), phone, email: email || null, displayName: null, bio: null, avatar: null, country: (typeof b.country === 'string' && /^[\p{L} .'’()-]{2,40}$/u.test(b.country)) ? b.country : null, created: Date.now() };
+      accounts[key] = { username, hash: hasPw ? await S.hashPassword(b.password) : null, oauth: oauth ? { provider: oauth.provider, sub: oauth.sub } : null, phone, email: email || null, displayName: null, bio: null, avatar: null, country: (typeof b.country === 'string' && /^[\p{L} .'’()-]{2,40}$/u.test(b.country)) ? b.country : null, created: Date.now() };
       await S.sbPutRow('accounts', accounts);
       await S.rateRecord('register-ip:' + ip);
       return res.status(200).json({ ok: true, token: S.signToken(username), profile: await profileOf(accounts[key]) });
@@ -58,10 +62,38 @@ module.exports = async (req, res) => {
       const w2 = await S.rateBlocked('login-ip:' + ip, 30, 3600 * 1000);
       if(w1 || w2) return fail(res, 429, 'rate_limited', { retryAfterSec: Math.max(w1, w2) });
       const acc = accounts[key];
+      if(acc && !acc.hash){ await S.rateRecord('login-ip:' + ip); return fail(res, 403, 'no_password'); }
       const ok = !!acc && typeof b.password === 'string' && await S.verifyPassword(b.password, acc.hash);
       if(!ok){ await S.rateRecord('login-user:' + key); await S.rateRecord('login-ip:' + ip); return fail(res, 403, 'bad_credentials'); }
       if(await isBanned(key)) return fail(res, 403, 'banned');
       return res.status(200).json({ ok: true, token: S.signToken(acc.username), profile: await profileOf(acc) });
+    }
+
+    if(b.action === 'usernameAvailable'){
+      const wait = await S.rateBlocked('uname-ip:' + ip, 60, 3600 * 1000);
+      if(wait) return fail(res, 429, 'rate_limited', { retryAfterSec: wait });
+      await S.rateRecord('uname-ip:' + ip);
+      const u = str(b.username, 10);
+      if(!USERNAME_RE.test(u)) return fail(res, 400, 'bad_username');
+      if(reserved(u)) return fail(res, 400, 'reserved_username');
+      if(await isBanned(u.toLowerCase())) return fail(res, 403, 'banned');
+      if(accounts[u.toLowerCase()]) return fail(res, 409, 'username_taken');
+      return res.status(200).json({ ok: true });
+    }
+
+    if(b.action === 'oauth'){
+      // Back from Google / Facebook. A linked account is logged in; a new person continues the sign-up with their verified email.
+      const wait = await S.rateBlocked('oauth-ip:' + ip, 30, 3600 * 1000);
+      if(wait) return fail(res, 429, 'rate_limited', { retryAfterSec: wait });
+      await S.rateRecord('oauth-ip:' + ip);
+      const o = await S.verifyOauthToken(b.accessToken);
+      if(!o) return fail(res, 400, 'oauth_failed');
+      const found = Object.values(accounts).find(x => x && x.oauth && x.oauth.sub === o.sub);
+      if(found){
+        if(await isBanned(String(found.username).toLowerCase())) return fail(res, 403, 'banned');
+        return res.status(200).json({ ok: true, status: 'login', token: S.signToken(found.username), profile: await profileOf(found) });
+      }
+      return res.status(200).json({ ok: true, status: 'signup', email: o.email, provider: o.provider });
     }
 
     if(b.action === 'adminResetPassword'){
@@ -93,7 +125,7 @@ module.exports = async (req, res) => {
       if(wantsRename || wantsPw){
         const wait = await S.rateBlocked('login-user:' + sess.key, 5, 3600 * 1000);
         if(wait) return fail(res, 429, 'rate_limited', { retryAfterSec: wait });
-        if(!(typeof b.currentPassword === 'string' && await S.verifyPassword(b.currentPassword, acc.hash))){
+        if(acc.hash && !(typeof b.currentPassword === 'string' && await S.verifyPassword(b.currentPassword, acc.hash))){
           await S.rateRecord('login-user:' + sess.key); return fail(res, 403, 'bad_credentials');
         }
       }
@@ -130,7 +162,7 @@ module.exports = async (req, res) => {
     if(b.action === 'deleteAccount'){
       const wait = await S.rateBlocked('login-user:' + sess.key, 5, 3600 * 1000);
       if(wait) return fail(res, 429, 'rate_limited', { retryAfterSec: wait });
-      if(!(typeof b.password === 'string' && await S.verifyPassword(b.password, acc.hash))){ await S.rateRecord('login-user:' + sess.key); return fail(res, 403, 'bad_credentials'); }
+      if(acc.hash && !(typeof b.password === 'string' && await S.verifyPassword(b.password, acc.hash))){ await S.rateRecord('login-user:' + sess.key); return fail(res, 403, 'bad_credentials'); }
       // 1. stop an active Premium first, so no more weekly charges are made
       const prem = (await S.sbGetRow('premium')) || {};
       const pr = prem[sess.key];

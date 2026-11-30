@@ -62,6 +62,19 @@ async function activateCheckout(obj){
   }
   return { activated: false, reason: 'unknown_plan' };
 }
+// Google / Facebook sign-in goes through Supabase Auth. The browser comes back with an access token; we ask Supabase who it belongs to
+// (so nobody can claim an email address they do not own). Returns { sub, email, provider } or null.
+async function verifyOauthToken(accessToken){
+  try{
+    if(typeof accessToken !== 'string' || accessToken.length < 20 || accessToken.length > 4000) return null;
+    const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { apikey: serviceKey(), Authorization: 'Bearer ' + accessToken } });
+    if(!r.ok) return null;
+    const u = await r.json();
+    const provider = u && u.app_metadata && u.app_metadata.provider;
+    if(!u || !u.id || !u.email || !['google', 'facebook'].includes(provider)) return null;
+    return { sub: String(u.id), email: String(u.email).toLowerCase(), provider };
+  }catch(e){ return null; }
+}
 // Ends a user's Premium subscription at the end of the week that is already paid for (no refund, no further charges).
 async function cancelPremiumFor(username){
   const row = (await sbGetRow('premium')) || {};
@@ -184,4 +197,4 @@ async function rateRecord(rawKey){
     await sbPutRow('ratelimit', row);
   }catch(e){}
 }
-module.exports = { activateCheckout, sbGetRow, sbGetRows, sbPutRow, sbDeleteRow, stripe, serviceKey, setPremium, cancelPremiumFor, rateLimit, rateBlocked, rateRecord, clientIp, hashPassword, verifyPassword, signToken, readSession, DAY };
+module.exports = { verifyOauthToken, activateCheckout, sbGetRow, sbGetRows, sbPutRow, sbDeleteRow, stripe, serviceKey, setPremium, cancelPremiumFor, rateLimit, rateBlocked, rateRecord, clientIp, hashPassword, verifyPassword, signToken, readSession, DAY };
