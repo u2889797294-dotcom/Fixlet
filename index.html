@@ -7019,9 +7019,14 @@ let myServices = [];
    3) Browser localStorage — persists on this device/browser only, never
       shared with other visitors. Always used as the final fallback.
 ------------------------------------------------------- */
-// Set to true once Google and Facebook are switched on in Supabase (Authentication > Providers). Until then the buttons stay hidden so nobody lands on an error page.
-const SOCIAL_LOGIN_ENABLED = false;
-if(!SOCIAL_LOGIN_ENABLED){ ['suSocial','lgSocialWrap'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='none'; }); }
+// Switch each provider to true once it is enabled in Supabase (Authentication > Providers). Until then its button stays hidden so nobody lands on an error page.
+const SOCIAL_LOGIN = { google: true, facebook: false };
+(function(){
+  const hide = (id)=>{ const e=document.getElementById(id); if(e) e.style.display='none'; };
+  if(!SOCIAL_LOGIN.google){ hide('suGoogle'); hide('lgGoogle'); }
+  if(!SOCIAL_LOGIN.facebook){ hide('suFacebook'); hide('lgFacebook'); }
+  if(!SOCIAL_LOGIN.google && !SOCIAL_LOGIN.facebook){ hide('suSocial'); hide('lgSocialWrap'); }
+})();
 const SUPABASE_URL = "https://upqntfrjjkmlrguhwgut.supabase.co";       // e.g. "https://xxxxxxxx.supabase.co"
 const SUPABASE_ANON_KEY = "sb_publishable_4gbfqCFJaOqhUC-Bp_Hg3A_d0K-l4Kc";  // the "anon public" key from Supabase → Settings → API
 const SUPABASE_TABLE = "Jelp-services";
