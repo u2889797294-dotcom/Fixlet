@@ -2778,6 +2778,32 @@
   .lg-or::before,.lg-or::after{ content:""; flex:1; height:1px; background:#2a2a2a; }
   .lg-social{ width:100%; height:44px; margin:0 0 10px; display:flex; align-items:center; justify-content:center; gap:10px; background:#111; color:#fff; border:1px solid #2f3432; border-radius:8px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
   .lg-social:hover{ background:#181c1a; }
+
+  /* ---------- Log in: same white Stripe-like look as sign up (overrides the old black screen) ---------- */
+  body.onlogin, html:has(body.onlogin){ background:#fff; }
+  body.onlogin #siteFooter, body.onlogin #siteFooter a{ color:#6b7c93; }
+  body.onlogin #siteFooter a:hover{ color:#0a2540; }
+  #loginScreen{ background:radial-gradient(900px 420px at 100% -10%, rgba(13,148,136,.13), transparent 60%), radial-gradient(700px 360px at -10% 0%, rgba(59,130,246,.10), transparent 55%), #fff; align-items:flex-start; min-height:calc(100vh - 150px) !important; }
+  #loginScreen .loginsurround{ max-width:420px; padding:18px max(20px,env(safe-area-inset-left)) 40px; box-sizing:border-box; color:#0a2540; }
+  #loginScreen .loginfeatures-row, #loginScreen .logintabs, #loginScreen #loginExtraFieldsWrap, #loginScreen .loginack{ display:none !important; }
+  #loginScreen .logincard{ max-width:none; text-align:left; margin-top:6px; }
+  #loginScreen .loginheading{ font-size:28px; line-height:1.2; font-weight:700; letter-spacing:-.02em; color:#0a2540; margin:0 0 8px; }
+  #loginScreen .limithint{ font-size:12px; color:#6b7c93; margin:6px 0 0; }
+  #loginScreen .loginsub{ font-size:16px; line-height:1.5; color:#425466; margin:0 0 6px; }
+  #loginScreen .lg-label{ display:block; font-size:14px; font-weight:600; color:#3c4257; margin:16px 0 6px; }
+  #loginScreen .loginusernameinput{ height:44px; padding:0 12px; background:#fff; color:#0a2540; border:1px solid #d5dbe1; border-radius:8px; font-size:16px; font-weight:400; margin-bottom:0; box-shadow:0 1px 1px rgba(10,37,64,.04); }
+  #loginScreen .loginusernameinput::placeholder{ color:#9aa7b6; }
+  #loginScreen .loginusernameinput:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 4px rgba(13,148,136,.18); }
+  #loginScreen .loginusernameinput:-webkit-autofill{ -webkit-text-fill-color:#0a2540; box-shadow:0 0 0 40px #fff inset; }
+  #loginScreen .logincard .continuebtn{ height:46px; margin-top:22px; padding:0; border:0; border-radius:8px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,var(--teal),#2f9e8f); box-shadow:0 1px 2px rgba(10,37,64,.18), 0 6px 14px rgba(13,148,136,.25); }
+  #loginScreen .logincard .continuebtn:disabled{ opacity:.55; }
+  #loginScreen .loginerror{ margin:12px 0 0; padding:10px 12px; border-radius:8px; background:#fff1f2; color:#b42318; font-size:14px; font-weight:500; }
+  #loginScreen .lg-or{ color:#8898aa; margin:18px 0 14px; }
+  #loginScreen .lg-or::before, #loginScreen .lg-or::after{ background:#e3e8ee; }
+  #loginScreen .lg-social{ background:#fff; color:#3c4257; border:1px solid #d5dbe1; box-shadow:0 1px 1px rgba(10,37,64,.04); }
+  #loginScreen .lg-social:hover{ background:#f6f9fc; }
+  #loginScreen .loginnote{ margin:22px 0 0; text-align:center; font-size:14px; color:#425466; }
+  #loginScreen .loginnote a{ color:#0d6b62; font-weight:600; }
   .welcome-auth{ position:absolute; top:22px; right:max(22px,env(safe-area-inset-right)); z-index:6; display:flex; align-items:center; gap:8px; }
   .welcome-auth button{ font:inherit; font-size:15px; font-weight:700; padding:10px 16px; border-radius:999px; cursor:pointer; line-height:1; }
   .welcome-auth .wa-login{ background:rgba(255,255,255,.92); color:#14213d; border:1.5px solid #cfd8dc; }
@@ -2837,14 +2863,16 @@
       <div class="logincard">
         <div class="loginbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
         <h2 class="loginheading">Log in to Fixvice</h2>
-        <p class="loginsub" id="loginSubText">Log in with your username and password. You create them the first time, and use the same ones every time you come back.</p>
+        <p class="loginsub" id="loginSubText">Use your username and password.</p>
 
         <div class="logintabs">
           <button type="button" class="logintab active" id="loginTabLogin">Log in</button>
           <button type="button" class="logintab" id="loginTabRegister">Create new account</button>
         </div>
 
+        <label class="lg-label" for="loginUsernameInput">Username</label>
         <input type="text" maxlength="20" class="loginusernameinput" id="loginUsernameInput" placeholder="Username" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label class="lg-label" for="loginCodeInput">Password</label>
         <input type="password" maxlength="72" class="loginusernameinput" id="loginCodeInput" placeholder="Password (min. 8 characters)" autocomplete="current-password" autocorrect="off" spellcheck="false">
         <div id="loginExtraFieldsWrap" class="hidden">
           <select id="loginCountry" class="loginusernameinput" aria-label="Your country">
@@ -2876,7 +2904,7 @@
           <button type="button" class="lg-social" id="lgGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
           <button type="button" class="lg-social" id="lgFacebook"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continue with Facebook</button>
         </div>
-        <p class="loginnote" id="loginHintText">Don't have an account? Tap "Create new account" above.</p>
+        <p class="loginnote" id="loginHintText">Don't have an account? <a href="#" id="loginToSignup">Sign up</a></p>
       </div>
 
       <div class="loginfeatures-row">
@@ -6014,9 +6042,6 @@ function setLoginMode(mode){
   document.getElementById('loginAckLabel').classList.toggle('hidden', mode !== 'register');
   document.getElementById('loginSubmitBtn').textContent = mode === 'login' ? 'Log in' : 'Create account';
   document.getElementById('loginScreen').classList.toggle('registering', mode === 'register');
-  document.getElementById('loginHintText').textContent = mode === 'login'
-    ? 'Don\'t have an account? Tap "Create new account" above.'
-    : 'Username: max 10 characters. Email is optional. You only do this once.';
   document.getElementById('loginUsernameInput').maxLength = mode === 'register' ? 10 : 20; // new usernames max 10; older accounts may still have up to 20
   document.getElementById('loginErrorMsg').classList.add('hidden');
   updateLoginSubmitState();
@@ -6048,6 +6073,7 @@ function updateLoginSubmitState(){
   }
   document.getElementById('loginSubmitBtn').disabled = !(ok && (loginMode !== 'register' || loginAcked));
 }
+document.getElementById('loginToSignup').addEventListener('click', (e)=>{ e.preventDefault(); openSignup(); });
 document.getElementById('loginTabLogin').addEventListener('click', ()=> setLoginMode('login'));
 document.getElementById('loginTabRegister').addEventListener('click', ()=> setLoginMode('register'));
 document.getElementById('loginUsernameInput').addEventListener('input', updateLoginSubmitState);
