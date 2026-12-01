@@ -72,7 +72,24 @@ async function verifyOauthToken(accessToken){
     const u = await r.json();
     const provider = u && u.app_metadata && u.app_metadata.provider;
     if(!u || !u.id || !u.email || !['google', 'facebook'].includes(provider)) return null;
-    return { sub: String(u.id), email: String(u.email).toLowerCase(), provider };
+    const md = u.user_metadata || {};
+    return { sub: String(u.id), email: String(u.email).toLowerCase(), provider, name: String(md.full_name || md.name || '').slice(0, 60), picture: String(md.avatar_url || md.picture || '') };
+  }catch(e){ return null; }
+}
+// Google profile picture -> small data URL we can store as the user's avatar (only Google's own image host is fetched).
+async function fetchGoogleAvatar(url){
+  try{
+    if(typeof url !== 'string') return null;
+    const u = new URL(url);
+    if(u.protocol !== 'https:' || !/^lh\d\.googleusercontent\.com$/.test(u.hostname)) return null;
+    u.search = ''; u.pathname = u.pathname.replace(/=s\d+(-c)?$/, '') + '=s256-c';
+    const r = await fetch(u.toString());
+    if(!r.ok) return null;
+    const type = (r.headers.get('content-type') || '').split(';')[0];
+    if(!/^image\/(jpeg|png|webp)$/.test(type)) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if(!buf.length || buf.length > 250000) return null;
+    return 'data:' + type + ';base64,' + buf.toString('base64');
   }catch(e){ return null; }
 }
 // Ends a user's Premium subscription at the end of the week that is already paid for (no refund, no further charges).
@@ -197,4 +214,4 @@ async function rateRecord(rawKey){
     await sbPutRow('ratelimit', row);
   }catch(e){}
 }
-module.exports = { verifyOauthToken, activateCheckout, sbGetRow, sbGetRows, sbPutRow, sbDeleteRow, stripe, serviceKey, setPremium, cancelPremiumFor, rateLimit, rateBlocked, rateRecord, clientIp, hashPassword, verifyPassword, signToken, readSession, DAY };
+module.exports = { verifyOauthToken, fetchGoogleAvatar, activateCheckout, sbGetRow, sbGetRows, sbPutRow, sbDeleteRow, stripe, serviceKey, setPremium, cancelPremiumFor, rateLimit, rateBlocked, rateRecord, clientIp, hashPassword, verifyPassword, signToken, readSession, DAY };

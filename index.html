@@ -6288,7 +6288,10 @@ async function handleOauthReturn(){
     if(!r.ok){ show('login'); setLoginMode('login'); showToast(apiErrorText(r), null, 'en', 6000); return true; }
     if(r.data.status === 'login'){ await completeSignIn(r.data, { mode: 'oauth' }); return true; }
     SU.oauthToken = token; SU.email = r.data.email; SU.provider = r.data.provider;
-    openSignup(); // new person: email is verified by Google/Facebook, continue with mobile number
+    // Use the name from the Google account as the suggested username (letters and digits, max 10)
+    SU.username = String(r.data.name || r.data.email.split('@')[0] || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+    openSignup(); // new person: email is verified by Google, continue with mobile number
+    try{ const ui = document.getElementById('suUsername'); if(ui && !ui.value) ui.value = SU.username || ''; }catch(e){}
     return true;
   } finally { busyEnd(); }
 }

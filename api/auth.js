@@ -51,6 +51,7 @@ module.exports = async (req, res) => {
       if(await isBanned(key)) return fail(res, 403, 'banned');
       if(accounts[key]) return fail(res, 409, 'username_taken');
       accounts[key] = { username, hash: hasPw ? await S.hashPassword(b.password) : null, oauth: oauth ? { provider: oauth.provider, sub: oauth.sub } : null, phone, email: email || null, displayName: null, bio: null, avatar: null, country: (typeof b.country === 'string' && /^[\p{L} .'’()-]{2,40}$/u.test(b.country)) ? b.country : null, created: Date.now() };
+      if(oauth && oauth.picture){ const av = await S.fetchGoogleAvatar(oauth.picture); if(av) await S.sbPutRow(avRow(key), av).catch(() => {}); }
       await S.sbPutRow('accounts', accounts);
       await S.rateRecord('register-ip:' + ip);
       return res.status(200).json({ ok: true, token: S.signToken(username), profile: await profileOf(accounts[key]) });
@@ -93,7 +94,7 @@ module.exports = async (req, res) => {
         if(await isBanned(String(found.username).toLowerCase())) return fail(res, 403, 'banned');
         return res.status(200).json({ ok: true, status: 'login', token: S.signToken(found.username), profile: await profileOf(found) });
       }
-      return res.status(200).json({ ok: true, status: 'signup', email: o.email, provider: o.provider });
+      return res.status(200).json({ ok: true, status: 'signup', email: o.email, provider: o.provider, name: o.name || '' });
     }
 
     if(b.action === 'adminResetPassword'){
