@@ -94,7 +94,7 @@ module.exports = async (req, res) => {
       }));
       const users = Object.values(accounts).map(a => ({
         username: a.username, displayName: a.displayName || null, bio: a.bio || null, phone: a.phone || '', email: a.email || null,
-        country: a.country || null, created: a.created || null
+        country: a.country || null, created: a.created || null, heardFrom: a.heardFrom || null
       }));
       const banned = (await S.sbGetRow('banned')) || [];
       const premium = (await S.sbGetRow('premium')) || {};

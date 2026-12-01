@@ -10,7 +10,7 @@ const RESERVED = /(fixvice|fixlet|admin|moderator|support|staff)/;
 function reserved(name){ return RESERVED.test(String(name).toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/[^a-z]/g, '')); }
 function str(v, max){ return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
 function avRow(key){ return 'av_' + key; }
-async function profileOf(a){ const av = await S.sbGetRow(avRow(String(a.username).toLowerCase())); return { username: a.username, displayName: a.displayName || null, bio: a.bio || null, avatar: av || null, phone: a.phone || '', email: a.email || null, country: a.country || null, hasPassword: !!a.hash }; }
+async function profileOf(a){ const av = await S.sbGetRow(avRow(String(a.username).toLowerCase())); return { username: a.username, displayName: a.displayName || null, bio: a.bio || null, avatar: av || null, phone: a.phone || '', email: a.email || null, country: a.country || null, hasPassword: !!a.hash, heardFrom: a.heardFrom || null }; }
 function fail(res, code, error, extra){ return res.status(code).json(Object.assign({ error }, extra || {})); }
 async function isBanned(key){
   const b = await S.sbGetRow('banned');
@@ -31,15 +31,16 @@ module.exports = async (req, res) => {
 
     if(b.action === 'register'){
       if(b.website) return fail(res, 400, 'captcha_failed'); // hidden honeypot field that only bots fill in
-      if(!SP.checkCaptcha(b.captchaToken, b.captchaAnswer)) return fail(res, 400, 'captcha_failed');
+      let oauth = null;
+      if(b.oauthToken){ oauth = await S.verifyOauthToken(b.oauthToken); if(!oauth) return fail(res, 400, 'oauth_failed'); } // a verified Google account replaces the captcha
+      if(!oauth && !SP.checkCaptcha(b.captchaToken, b.captchaAnswer)) return fail(res, 400, 'captcha_failed');
       const wait = await S.rateBlocked('register-ip:' + ip, 5, 3600 * 1000);
       if(wait) return fail(res, 429, 'rate_limited', { retryAfterSec: wait });
       const username = str(b.username, 10), key = username.toLowerCase();
       if(!USERNAME_RE.test(username)) return fail(res, 400, 'bad_username');
       const hasPw = typeof b.password === 'string' && b.password !== '';
       if(hasPw && !validPassword(b.password)) return fail(res, 400, 'bad_password'); // the password is optional, but if you set one it must be a good one
-      let oauth = null;
-      if(b.oauthToken){ oauth = await S.verifyOauthToken(b.oauthToken); if(!oauth) return fail(res, 400, 'oauth_failed'); if(Object.values(accounts).some(x => x && x.oauth && x.oauth.sub === oauth.sub)) return fail(res, 409, 'oauth_taken'); }
+      if(oauth){ if(Object.values(accounts).some(x => x && x.oauth && x.oauth.sub === oauth.sub)) return fail(res, 409, 'oauth_taken'); }
       if(!hasPw && !oauth && !b.noPassword) return fail(res, 400, 'bad_password');
       const phone = str(b.phone, 20);
       if(!PHONE_RE.test(phone) || !/\d{5,}/.test(phone.replace(/\D/g, ''))) return fail(res, 400, 'bad_phone');
@@ -119,6 +120,14 @@ module.exports = async (req, res) => {
     if(!acc) return fail(res, 401, 'not_signed_in');
 
     if(b.action === 'me') return res.status(200).json({ ok: true, profile: await profileOf(acc) });
+
+    if(b.action === 'survey'){
+      // "How did you hear about Fixvice?" - asked once per account, counted in the admin panel.
+      const choice = str(b.choice, 20);
+      if(!['social', 'phone', 'google', 'other'].includes(choice)) return fail(res, 400, 'bad_choice');
+      if(!acc.heardFrom){ acc.heardFrom = choice; acc.heardAt = Date.now(); await S.sbPutRow('accounts', accounts); }
+      return res.status(200).json({ ok: true, heardFrom: acc.heardFrom });
+    }
 
     if(b.action === 'updateProfile'){
       const wantsRename = typeof b.newUsername === 'string' && b.newUsername.trim() && b.newUsername.trim() !== acc.username;

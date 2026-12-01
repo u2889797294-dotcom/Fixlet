@@ -141,6 +141,13 @@ async function loadAll(){
   listings = d.listings || []; pending = d.pending || []; users = d.users || []; banned = d.banned || []; premiumKeys = d.premium || [];
   renderStats(); renderListings(); renderPending(); renderAccounts();
 }
+function heardHtml(){
+  const names = { social: 'Sosiale medier', phone: 'Ringing', google: 'Google', other: 'Annet' };
+  const c = { social: 0, phone: 0, google: 0, other: 0, none: 0 };
+  users.forEach(u=>{ if(c[u.heardFrom] !== undefined && u.heardFrom) c[u.heardFrom]++; else c.none++; });
+  return Object.keys(names).map(k=> `<div style="display:flex;justify-content:space-between;gap:16px;font-size:14px"><span>${names[k]}</span><strong>${c[k]}</strong></div>`).join('')
+    + `<div style="display:flex;justify-content:space-between;gap:16px;font-size:12px;opacity:.6;margin-top:4px"><span>Ikke svart</span><span>${c.none}</span></div>`;
+}
 function renderStats(){
   const totalMessages = listings.reduce((sum,s)=> sum + (s.messages||0), 0);
   document.getElementById('statRow').innerHTML = `
@@ -148,7 +155,8 @@ function renderStats(){
     <div class="stat"><div class="n">${totalMessages}</div><div class="l">Meldinger totalt</div></div>
     <div class="stat"><div class="n">${users.length}</div><div class="l">Registrerte kontoer</div></div>
     <div class="stat"><div class="n">${banned.length}</div><div class="l">Bannlyste kontoer</div></div>
-    <div class="stat"><div class="n">${pending.length}</div><div class="l">Venter på godkjenning</div></div>`;
+    <div class="stat"><div class="n">${pending.length}</div><div class="l">Venter på godkjenning</div></div>
+    <div class="stat" style="min-width:260px"><div class="l" style="margin:0 0 6px">Hvor hørte de om Fixvice?</div>${heardHtml()}</div>`;
   document.getElementById('modTab').textContent = 'Moderering' + (pending.length ? ' (' + pending.length + ')' : '');
 }
 function renderListings(){

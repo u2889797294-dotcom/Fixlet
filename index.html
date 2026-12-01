@@ -2804,6 +2804,14 @@
   #loginScreen .lg-social:hover{ background:#f6f9fc; }
   #loginScreen .loginnote{ margin:22px 0 0; text-align:center; font-size:14px; color:#425466; }
   #loginScreen .loginnote a{ color:#0d6b62; font-weight:600; }
+
+  .survey-card{ max-width:420px; text-align:left; background:#fff; color:#0a2540; border-radius:14px; }
+  .survey-card h3{ margin:0 0 6px; font-size:22px; letter-spacing:-.01em; color:#0a2540; }
+  .survey-sub{ margin:0 0 16px; color:#425466; font-size:15px; }
+  .survey-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .survey-opt{ min-height:72px; border:1px solid #d5dbe1; border-radius:10px; background:#fff; color:#0a2540; font:inherit; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 1px 1px rgba(10,37,64,.04); }
+  .survey-opt:hover{ border-color:var(--teal); background:#f0fbf9; }
+  .survey-opt:disabled{ opacity:.6; }
   .welcome-auth{ position:absolute; top:22px; right:max(22px,env(safe-area-inset-right)); z-index:6; display:flex; align-items:center; gap:8px; }
   .welcome-auth button{ font:inherit; font-size:15px; font-weight:700; padding:10px 16px; border-radius:999px; cursor:pointer; line-height:1; }
   .welcome-auth .wa-login{ background:rgba(255,255,255,.92); color:#14213d; border:1.5px solid #cfd8dc; }
@@ -2957,6 +2965,20 @@
     </section>
   </div>
 
+
+  <!-- How did you hear about Fixvice? (asked once per account) -->
+  <div class="modal-overlay hidden" id="surveyOverlay" role="dialog" aria-modal="true" aria-labelledby="surveyTitle" style="z-index:99990">
+    <div class="modal-card survey-card">
+      <h3 id="surveyTitle">How did you hear about Fixvice?</h3>
+      <p class="survey-sub">One quick question. It helps us a lot.</p>
+      <div class="survey-grid">
+        <button type="button" class="survey-opt" data-choice="social">Social media</button>
+        <button type="button" class="survey-opt" data-choice="phone">Phone call</button>
+        <button type="button" class="survey-opt" data-choice="google">Google</button>
+        <button type="button" class="survey-opt" data-choice="other">Other</button>
+      </div>
+    </div>
+  </div>
   <!-- ===================== SIGN UP (one page per step, white, Fixvice colours) ===================== -->
   <div class="screen hidden" id="signupScreen">
     <div class="su-wrap">
@@ -5830,7 +5852,7 @@ function busyTextFor(path, body){
   const a = body && body.action;
   if(a === 'register') return 'Creating account…';
   if(a === 'login') return 'Logging in…';
-  if(a === 'captcha' || a === 'usernameAvailable' || a === 'oauth' || (a === 'updateProfile' && body.country !== undefined && body.displayName === undefined && body.newPassword === undefined)) return null; // silent saves
+  if(a === 'captcha' || a === 'usernameAvailable' || a === 'me' || a === 'survey' || a === 'oauth' || (a === 'updateProfile' && body.country !== undefined && body.displayName === undefined && body.newPassword === undefined)) return null; // silent saves
   if(a === 'createService') return 'Publishing your service…';
   if(a === 'editService' || a === 'updateProfile') return 'Saving…';
   if(a === 'deleteService') return 'Deleting…';
@@ -6160,15 +6182,37 @@ document.getElementById('loginSubmitBtn').addEventListener('click', async ()=>{
 });
 /* ===================== SIGN UP WIZARD: one page per step ===================== */
 const SU = { step: 1, email: '', cc: '', phone: '', username: '', country: '', oauthToken: '', provider: '' };
+// With Google the order is: username -> password -> mobile number (email and photo come from Google).
+const SU_GOOGLE_ORDER = [2, 4, 1];
+function suOrder(){ return SU.oauthToken ? SU_GOOGLE_ORDER : [1, 2, 3, 4]; }
+function suApplyMode(){
+  const g = !!SU.oauthToken;
+  const hide = (el, v)=>{ if(el) el.classList.toggle('hidden', v); };
+  hide(document.getElementById('suSocial'), g);
+  document.getElementById('suEmail').classList.toggle('hidden', g);
+  document.querySelector('label[for=suEmail]').classList.toggle('hidden', g);
+  document.querySelector('#suStep1 .su-foot').classList.toggle('hidden', g);
+  document.querySelector('.su-captcha').classList.toggle('hidden', g);
+  const ack = document.querySelector('#suStep4 .su-check'); // the Terms tick box sits on the last page
+  const last = g ? document.getElementById('suStep1') : document.getElementById('suStep4');
+  const btn = g ? document.getElementById('suNext1') : document.getElementById('suCreate');
+  if(ack && ack.parentNode !== last) last.insertBefore(ack, g ? document.getElementById('suErr1') : document.getElementById('suErr4'));
+  document.querySelector('#suStep1 .su-h').textContent = g ? 'Your mobile number' : 'Create your Fixvice account';
+  document.querySelector('#suStep1 .su-sub').textContent = g ? ('Signed in with Google as ' + (SU.email || '') + '. Add your mobile number to finish.') : 'Use your email, or continue with Google.';
+  document.getElementById('suNext1').textContent = g ? 'Create account' : 'Continue';
+  document.getElementById('suCreate').textContent = g ? 'Continue' : 'Create account';
+}
 function suShow(n){
   SU.step = n;
+  suApplyMode();
+  const order = suOrder(), pos = order.indexOf(n) + 1;
   for(let i = 1; i <= 4; i++) document.getElementById('suStep' + i).classList.toggle('hidden', i !== n);
-  document.getElementById('suProgress').textContent = 'Step ' + n + ' of 4';
-  document.getElementById('suBack').style.visibility = (n === 1) ? 'hidden' : 'visible';
+  document.getElementById('suProgress').textContent = 'Step ' + pos + ' of ' + order.length;
+  document.getElementById('suBack').style.visibility = (pos === 1) ? 'hidden' : 'visible';
   document.querySelectorAll('.su-err').forEach(e=> e.classList.add('hidden'));
   window.scrollTo(0, 0);
   const first = document.querySelector('#suStep' + n + ' input:not([type=hidden]):not([tabindex])'); if(first && n !== 1) setTimeout(()=> first.focus(), 50);
-  if(n === 4) suLoadCaptcha();
+  if(n === 4 && !SU.oauthToken) suLoadCaptcha();
 }
 function suError(n, msg){ const e = document.getElementById('suErr' + n); e.textContent = msg; e.classList.remove('hidden'); }
 async function suLoadCaptcha(){
@@ -6201,20 +6245,31 @@ function openSignup(){
     const reg = (new Intl.Locale(navigator.language || 'en')).maximize().region;
     const dn = new Intl.DisplayNames(['en'], { type: 'region' }).of(reg);
     const o = [...cc.options].find(x=> x.dataset.country === dn || (dn === 'United Kingdom' && x.dataset.country === 'England'));
-    if(o) cc.value = o.value;
+    if(o) o.selected = true;
   }catch(e){}
   document.getElementById('suCountry').addEventListener('change', e=>{ SU.country = e.target.value; });
 })();
-document.getElementById('suBack').addEventListener('click', ()=>{ if(SU.step > 1) suShow(SU.step - 1); });
+document.getElementById('suBack').addEventListener('click', ()=>{ const o = suOrder(), i = o.indexOf(SU.step); if(i > 0) suShow(o[i - 1]); });
 document.getElementById('suToLogin').addEventListener('click', e=>{ e.preventDefault(); show('login'); setLoginMode('login'); });
 document.getElementById('suNext1').addEventListener('click', ()=>{
-  const email = document.getElementById('suEmail').value.trim();
+  const g = !!SU.oauthToken;
+  const email = g ? SU.email : document.getElementById('suEmail').value.trim();
   const cc = document.getElementById('suCC').value, ph = document.getElementById('suPhone').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return suError(1, 'Enter a valid email address.');
-  if(/@(.*\.)?(ex+[a-z]*mple|test|fake|invalid)\.[a-z.]+$/i.test(email)) return suError(1, API_ERRORS.bad_email_domain);
+  if(!g){
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return suError(1, 'Enter a valid email address.');
+    if(/@(.*\.)?(ex+[a-z]*mple|test|fake|invalid)\.[a-z.]+$/i.test(email)) return suError(1, API_ERRORS.bad_email_domain);
+  }
   if(!cc) return suError(1, 'Choose your country code (+xxx).');
   if(!isValidPhone(cc + ' ' + ph)) return suError(1, 'Enter a valid mobile number.');
   SU.email = email; SU.cc = cc; SU.phone = ph;
+  if(g){
+    // The country follows the mobile country code, so there is no separate country page.
+    const opt = document.getElementById('suCC').selectedOptions[0];
+    SU.country = (opt && opt.dataset.country) || document.getElementById('suCountry').value;
+    if(!SU.country) return suError(1, 'Choose your country code (+xxx).');
+    if(!document.getElementById('suAck').checked) return suError(1, 'Tick the box to accept the Terms.');
+    return suRegister(1);
+  }
   suShow(2);
 });
 document.getElementById('suNext2').addEventListener('click', async ()=>{
@@ -6224,7 +6279,7 @@ document.getElementById('suNext2').addEventListener('click', async ()=>{
   try{
     const r = await api('auth', { action: 'usernameAvailable', username: u });
     if(!r.ok) return suError(2, apiErrorText(r));
-    SU.username = u; suShow(3);
+    SU.username = u; suShow(SU.oauthToken ? 4 : 3);
   } finally { btn.disabled = false; }
 });
 document.getElementById('suNext3').addEventListener('click', ()=>{
@@ -6237,24 +6292,51 @@ document.getElementById('suPassword').addEventListener('input', e=>{
 document.getElementById('suCreate').addEventListener('click', async ()=>{
   const pw = document.getElementById('suPassword').value;
   if(pw !== '' && pw.length < 8) return suError(4, API_ERRORS.bad_password);
+  if(SU.oauthToken){ suShow(1); return; } // Google: the mobile number is the last page
   if(!document.getElementById('suCaptchaAnswer').value.trim()) return suError(4, 'Answer the quick check question.');
   if(!document.getElementById('suAck').checked) return suError(4, 'Tick the box to accept the Terms.');
-  const btn = document.getElementById('suCreate'); btn.disabled = true;
+  suRegister(4);
+});
+async function suRegister(errStep){
+  const pw = document.getElementById('suPassword').value;
+  const btn = document.getElementById(errStep === 1 ? 'suNext1' : 'suCreate'); btn.disabled = true;
   busyStart('Creating account…');
   try{
     const r = await api('auth', { action: 'register', country: SU.country, username: SU.username, password: pw, noPassword: pw === '', phone: SU.cc + ' ' + SU.phone, email: SU.email,
       oauthToken: SU.oauthToken || undefined, captchaToken, captchaAnswer: document.getElementById('suCaptchaAnswer').value.trim(), website: document.getElementById('suWebsite').value });
     if(!r.ok){
-      suError(4, apiErrorText(r));
+      suError(errStep, apiErrorText(r));
       if(r.data && (r.data.error === 'username_taken' || r.data.error === 'bad_username' || r.data.error === 'reserved_username')){ suShow(2); suError(2, apiErrorText(r)); }
-      else suLoadCaptcha();
+      else if(!SU.oauthToken) suLoadCaptcha();
       return;
     }
     await completeSignIn(r.data, { mode: 'register', countryName: SU.country });
     Object.assign(SU, { email: '', cc: '', phone: '', username: '', country: '', oauthToken: '', provider: '' });
+    suApplyMode();
     try{ sessionStorage.removeItem('fixvice_oauth'); }catch(e){}
   } finally { btn.disabled = false; busyEnd(); }
-});
+}
+/* ===================== "How did you hear about Fixvice?" - asked once per account ===================== */
+let surveyAsked = false;
+async function maybeAskSurvey(){
+  try{
+    if(surveyAsked || !currentUser || !currentUser.token) return;
+    if(currentUser.heardFrom === undefined){
+      const r = await api('auth', { action: 'me' });
+      if(!r.ok || !r.data || !r.data.profile) return;
+      currentUser.heardFrom = r.data.profile.heardFrom || null; await saveUser();
+    }
+    if(currentUser.heardFrom) return;
+    surveyAsked = true;
+    document.getElementById('surveyOverlay').classList.remove('hidden');
+  }catch(e){}
+}
+document.querySelectorAll('.survey-opt').forEach(b=> b.addEventListener('click', async ()=>{
+  const all = document.querySelectorAll('.survey-opt'); all.forEach(x=> x.disabled = true);
+  const r = await api('auth', { action: 'survey', choice: b.dataset.choice });
+  if(r.ok){ currentUser.heardFrom = b.dataset.choice; await saveUser(); document.getElementById('surveyOverlay').classList.add('hidden'); }
+  else { all.forEach(x=> x.disabled = false); showToast(apiErrorText(r), null, 'en', 4000); }
+}));
 /* Shared by sign up, log in and the Google / Facebook return. */
 async function completeSignIn(data, opts){
   currentUser = Object.assign({}, data.profile, { token: data.token, loginTime: Date.now() });
@@ -6265,6 +6347,7 @@ async function completeSignIn(data, opts){
   if(c){ pendingLoginAction = null; enterCountry(c); }
   else if(pendingLoginAction){ const a = pendingLoginAction; pendingLoginAction = null; a(); }
   else await goToStart();
+  maybeAskSurvey();
 }
 
 /* ===================== GOOGLE / FACEBOOK (through Supabase Auth) ===================== */
@@ -6290,7 +6373,8 @@ async function handleOauthReturn(){
     SU.oauthToken = token; SU.email = r.data.email; SU.provider = r.data.provider;
     // Use the name from the Google account as the suggested username (letters and digits, max 10)
     SU.username = String(r.data.name || r.data.email.split('@')[0] || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
-    openSignup(); // new person: email is verified by Google, continue with mobile number
+    openSignup(); // new person: straight to username, then password, then mobile number
+    suShow(2);
     try{ const ui = document.getElementById('suUsername'); if(ui && !ui.value) ui.value = SU.username || ''; }catch(e){}
     return true;
   } finally { busyEnd(); }
@@ -7417,7 +7501,7 @@ let __loadingHidden = false;
 function hideLoadingScreen(){
   const el = document.getElementById('loadingScreen');
   if(el) el.classList.add('done');
-  if(!__loadingHidden){ __loadingHidden = true; setTimeout(()=>{ showTosPopupIfNeeded(); try{ openSharedServiceFromUrl(); }catch(e){ console.error(e); } try{ retryPendingPayment(); }catch(e){} try{ handleOauthReturn(); }catch(e){ console.error(e); } }, 350); }
+  if(!__loadingHidden){ __loadingHidden = true; setTimeout(()=>{ showTosPopupIfNeeded(); try{ openSharedServiceFromUrl(); }catch(e){ console.error(e); } try{ retryPendingPayment(); }catch(e){} try{ handleOauthReturn(); }catch(e){ console.error(e); } try{ maybeAskSurvey(); }catch(e){} }, 900); }
 }
 Promise.allSettled([window.__initServicesP, window.__initUserP]).then(hideLoadingScreen);
 setTimeout(hideLoadingScreen, 8000);
