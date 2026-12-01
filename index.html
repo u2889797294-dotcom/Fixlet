@@ -14,7 +14,7 @@
      hosting), so it's backed up by a client-side check further down that
      actively blocks declared bots and browser-automation tools. -->
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-<meta name="description" content="Fixvice is a marketplace for local services in 70 countries. Find a handyman, cleaner, painter or any local help, or list your own service for free.">
+<meta name="description" content="Fixvice is a marketplace for local services in 70 countries. Search for a service in your city, message the provider and agree the details directly. List your own service for free.">
 <link rel="canonical" href="https://fixvice.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fixvice">
@@ -2818,6 +2818,7 @@
   .welcome-auth .wa-signup{ background:linear-gradient(135deg,var(--teal),#2f9e8f); color:#fff; border:1.5px solid transparent; }
   .welcome-auth button:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
   @media(min-width:900px){ .welcome-auth{ right:clamp(22px,5vw,80px); } }
+  .welcome-how{ padding-bottom:0 !important; }
   .welcome-facts{ background:#fff; padding:36px max(22px,env(safe-area-inset-left)) 56px; box-sizing:border-box; }
   .wf-grid{ max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr; gap:14px; }
   .wf-card{ border:1.5px solid #e3e9ec; border-radius:18px; padding:20px 22px; background:#fff; }
@@ -2947,6 +2948,22 @@
       </button>
       </div>
     </div>
+    <section class="welcome-facts welcome-how" aria-label="How Fixvice works">
+      <div class="wf-grid">
+        <div class="wf-card">
+          <div class="wf-big">1. Search</div>
+          <p>Pick your country and city, then browse local services such as handymen, cleaners, painters and tutors.</p>
+        </div>
+        <div class="wf-card">
+          <div class="wf-big">2. Message</div>
+          <p>Write to the provider in the built-in chat. Ask questions, share photos and request details.</p>
+        </div>
+        <div class="wf-card">
+          <div class="wf-big">3. Agree</div>
+          <p>Settle price, time and details directly with the provider. Listing your own service is free.</p>
+        </div>
+      </div>
+    </section>
     <section class="welcome-facts" aria-label="About Fixvice">
       <div class="wf-grid">
         <div class="wf-card">
@@ -3234,7 +3251,7 @@
   </div>
 
   <!-- ===================== TERMS OF SERVICE (plain, read-only) ===================== -->
-  <div class="screen hidden" id="termsScreen">
+  <div class="screen hidden" id="termsScreen" data-nosnippet>
     <div class="backrow"><button class="backbtn" id="backFromTerms">&larr; Back</button></div>
     <div class="termswrap">
       <h2>Terms of Service</h2>
@@ -3773,7 +3790,6 @@
 
 <footer id="siteFooter">
   <div><a href="#" id="ftPrivacy">Privacy Policy</a> · <a href="#" id="ftTerms">Terms of Service</a> · <a href="#" id="ftRefund">Refunds and cancellation</a> · <a href="#" id="ftCookies">Cookies</a></div>
-  <div>Fixvice is run by Transform4Future Anna Madeleine Nordlund · Org. no. 924 590 734</div>
   <div>Helpline <a href="tel:+4741374773">+47 413 74 773</a> · <a href="mailto:kontaktfixvice@gmail.com">kontaktfixvice@gmail.com</a></div>
 </footer>
 
