@@ -2812,6 +2812,15 @@
   .survey-opt{ min-height:72px; border:1px solid #d5dbe1; border-radius:10px; background:#fff; color:#0a2540; font:inherit; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 1px 1px rgba(10,37,64,.04); }
   .survey-opt:hover{ border-color:var(--teal); background:#f0fbf9; }
   .survey-opt:disabled{ opacity:.6; }
+
+  /* show/hide password eye */
+  .pw-wrap{ position:relative; }
+  .pw-wrap > input{ padding-right:46px !important; width:100%; box-sizing:border-box; }
+  .pw-eye{ position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:none; border:0; border-radius:8px; color:#6b7c93; cursor:pointer; padding:0; }
+  .pw-eye:hover{ color:#0a2540; background:rgba(10,37,64,.06); }
+  .pw-eye svg{ width:20px; height:20px; }
+  .pw-eye .eye-off{ display:none; }
+  .pw-eye.on .eye-on{ display:none; } .pw-eye.on .eye-off{ display:block; }
   .welcome-auth{ position:absolute; top:22px; right:max(22px,env(safe-area-inset-right)); z-index:6; display:flex; align-items:center; gap:8px; }
   .welcome-auth button{ font:inherit; font-size:15px; font-weight:700; padding:10px 16px; border-radius:999px; cursor:pointer; line-height:1; }
   .welcome-auth .wa-login{ background:rgba(255,255,255,.92); color:#14213d; border:1.5px solid #cfd8dc; }
@@ -6332,6 +6341,25 @@ async function suRegister(errStep){
     try{ sessionStorage.removeItem('fixvice_oauth'); }catch(e){}
   } finally { btn.disabled = false; busyEnd(); }
 }
+
+/* ---------- Show/hide password: an eye button on every password field ---------- */
+(function addPasswordEyes(){
+  const EYE = '<svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+    + '<svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+  document.querySelectorAll('input[type=password]').forEach(inp=>{
+    if(inp.parentNode.classList.contains('pw-wrap')) return;
+    const wrap = document.createElement('span'); wrap.className = 'pw-wrap'; wrap.style.display = 'block';
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye'; b.innerHTML = EYE;
+    b.setAttribute('aria-label', 'Show password'); b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', ()=>{
+      const show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+      b.classList.toggle('on', show); b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      inp.focus();
+    });
+    wrap.appendChild(b);
+  });
+})();
 /* ===================== "How did you hear about Fixvice?" - asked once per account ===================== */
 let surveyAsked = false;
 async function maybeAskSurvey(){

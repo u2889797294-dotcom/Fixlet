@@ -60,6 +60,15 @@ module.exports = async (req, res) => {
         form['line_items[0][price_data][recurring][interval]'] = 'week';
       }
     }
+    // The buyer's receipt goes to the email on their account (Stripe sends it after payment).
+    try{
+      const accounts = (await sbGetRow('accounts')) || {};
+      const email = accounts[meta.username] && accounts[meta.username].email;
+      if(typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        form.customer_email = email;
+        if(def.mode === 'payment') form['payment_intent_data[receipt_email]'] = email;
+      }
+    }catch(e){ console.error('receipt email lookup failed', e); }
     if(def.mode === 'subscription'){
       form['subscription_data[metadata][plan]'] = meta.plan;
       form['subscription_data[metadata][username]'] = meta.username;
