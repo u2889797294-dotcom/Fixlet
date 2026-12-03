@@ -4506,6 +4506,29 @@ let browseCountry = null; // {name, lang}
 let postSelectedCountries = new Set(); // Set of country objects (with effLang)
 let postSelectedCitiesByCountry = {};  // { countryName: Set(cities) }
 
+/* ---------------- Show "Rogaland" or "Norway" instead of a long list of cities ---------------- */
+// County (fylke) of every place in the Norway list. If someone covers all places of a county, we show the county; all of Norway: "Norway".
+const NO_COUNTIES = {"Østfold": ["Fredrikstad", "Sarpsborg", "Halden", "Moss", "Askim", "Aremark", "Hvaler", "Indre Østfold", "Marker", "Rakkestad", "Råde", "Skiptvet", "Våler (Østfold)", "Mysen", "Ørje", "Svinesund", "Spydeberg", "Kråkerøy"], "Akershus": ["Asker", "Bærum", "Sandvika", "Nordre Follo", "Kolbotn", "Ski", "Nesodden", "Nesoddtangen", "Frogn", "Drøbak", "Vestby", "Ås", "Lillestrøm", "Lørenskog", "Rælingen", "Skårer", "Sørumsand", "Fetsund", "Kløfta", "Jessheim", "Ullensaker", "Nannestad", "Gjerdrum", "Nittedal", "Hakadal", "Eidsvoll", "Hurdal", "Nes (Akershus)", "Årnes", "Aurskog-Høland", "Lunner", "Jevnaker", "Hurum"], "Buskerud": ["Drammen", "Kongsberg", "Ringerike", "Hønefoss", "Hole", "Lier", "Øvre Eiker", "Nedre Eiker", "Mjøndalen", "Hokksund", "Modum", "Vikersund", "Krødsherad", "Flå", "Nes (Buskerud)", "Nesbyen", "Gol", "Hemsedal", "Ål", "Hol", "Geilo", "Sigdal", "Flesberg", "Rollag", "Nore og Uvdal", "Svelvik"], "Innlandet": ["Hamar", "Kongsvinger", "Kongsvingen", "Roverud", "Ringsaker", "Brumunddal", "Løten", "Stange", "Nord-Odal", "Sør-Odal", "Eidskog", "Grue", "Kirkenær", "Åsnes", "Flisa", "Våler (Innlandet)", "Elverum", "Trysil", "Åmot", "Rena", "Stor-Elvdal", "Koppang", "Rendalen", "Engerdal", "Tolga", "Tynset", "Alvdal", "Folldal", "Os (Innlandet)", "Dovre", "Dombås", "Skjåk", "Lom", "Vågå", "Nord-Fron", "Vinstra", "Sel", "Otta", "Harpefoss", "Sør-Fron", "Hundorp", "Ringebu", "Øyer", "Gausdal", "Lillehammer", "Gjøvik", "Søndre Land", "Nordre Land", "Sør-Aurdal", "Etnedal", "Nord-Aurdal", "Fagernes", "Vestre Slidre", "Øystre Slidre", "Vang", "Vestre Toten", "Raufoss", "Østre Toten"], "Vestfold": ["Horten", "Åsgårdstrand", "Holmestrand", "Tønsberg", "Re", "Sandefjord", "Larvik", "Færder", "Nøtterøy", "Stokke", "Lardal"], "Telemark": ["Porsgrunn", "Brevik", "Skien", "Notodden", "Bamble", "Stathelle", "Langesund", "Kragerø", "Drangedal", "Nome", "Ulefoss", "Midt-Telemark", "Seljord", "Hjartdal", "Sauland", "Tinn", "Rjukan", "Kviteseid", "Morgedal", "Vrådal", "Nissedal", "Treungen", "Fyresdal", "Tokke", "Dalen", "Vinje"], "Agder": ["Kristiansand", "Arendal", "Grimstad", "Lillesand", "Mandal", "Farsund", "Flekkefjord", "Lindesnes", "Lyngdal", "Hægebostad", "Kvinesdal", "Sirdal", "Åseral", "Audnedal", "Evje og Hornnes", "Evje", "Iveland", "Vennesla", "Birkenes", "Bygland", "Byglandsfjord", "Valle", "Bykle", "Risør", "Tvedestrand", "Åmli", "Froland", "Songdalen", "Søgne", "Marnardal"], "Rogaland": ["Stavanger", "Sandnes", "Haugesund", "Sola", "Randaberg", "Karmøy", "Kopervik", "Skudeneshavn", "Åkrehamn", "Klepp", "Bryne", "Time", "Hå", "Gjesdal", "Sauda", "Suldal", "Sokndal", "Egersund", "Eigersund", "Bjerkreim", "Lund", "Jørpeland", "Strand", "Hjelmeland", "Finnøy", "Rennesøy", "Kvitsøy", "Utsira", "Bokn", "Tysvær", "Vindafjord"], "Vestland": ["Bergen", "Askøy", "Fjell", "Straume", "Sund (Vestland)", "Austevoll", "Os (Vestland)", "Osterøy", "Vaksdal", "Samnanger", "Voss", "Kvam", "Ulvik", "Ullensvang", "Odda", "Eidfjord", "Etne", "Sveio", "Bømlo", "Mosterhamn", "Stord", "Leirvik", "Fitjar", "Tysnes", "Kvinnherad", "Masfjorden", "Gulen", "Solund", "Hyllestad", "Høyanger", "Vik", "Sogndal", "Aurland", "Lærdal", "Årdal", "Luster", "Stad", "Nordfjordeid", "Stryn", "Gloppen", "Sandane", "Bremanger", "Svelgen", "Sunnfjord", "Førde", "Alver", "Knarvik", "Austrheim", "Fedje", "Askvoll", "Fjaler", "Modalen", "Florø", "Måløy"], "Møre og Romsdal": ["Ålesund", "Molde", "Kristiansund", "Giske", "Haram", "Fosnavåg", "Herøy (Møre og Romsdal)", "Hareid", "Ulstein", "Ulsteinvik", "Ørsta", "Volda", "Vanylven", "Sande (Møre og Romsdal)", "Sykkylven", "Stranda", "Rauma", "Åndalsnes", "Sunndal", "Sunndalsøra", "Surnadal", "Rindal", "Aure", "Smøla", "Tingvoll", "Gjemnes", "Nesset", "Hustadvika"], "Trøndelag": ["Trondheim", "Stjørdal", "Stjørdalshalsen", "Malvik", "Melhus", "Skaun", "Orkland", "Orkanger", "Heim", "Hitra", "Frøya", "Ørland", "Ørlandet", "Brekstad", "Åfjord", "Osen", "Indre Fosen", "Steinkjer", "Inderøy", "Verran", "Snåsa", "Lierne", "Røyrvik", "Namsos", "Nærøysund", "Overhalla", "Høylandet", "Flatanger", "Leka", "Namsskogan", "Grong", "Levanger", "Verdal", "Frosta", "Selbu", "Tydal", "Holtålen", "Røros", "Midtre Gauldal", "Oppdal", "Rennebu"], "Nordland": ["Bodø", "Narvik", "Rana", "Mo i Rana", "Mosjøen", "Vefsn", "Sandnessjøen", "Alstahaug", "Brønnøy", "Brønnøysund", "Bindal", "Sømna", "Vega", "Vevelstad", "Herøy (Nordland)", "Dønna", "Leirfjord", "Hattfjelldal", "Grane", "Nesna", "Lurøy", "Træna", "Rødøy", "Meløy", "Gildeskål", "Beiarn", "Saltdal", "Fauske", "Sørfold", "Steigen", "Hamarøy", "Lødingen", "Tjeldsund", "Evenes", "Ballangen", "Hadsel", "Sortland", "Andøy", "Øksnes", "Vågan", "Svolvær", "Flakstad", "Moskenes", "Røst", "Værøy", "Vestvågøy", "Leknes", "Bø (Nordland)"], "Troms": ["Tromsø", "Harstad", "Senja", "Balsfjord", "Karlsøy", "Lyngen", "Storfjord", "Kåfjord", "Skjervøy", "Nordreisa", "Kvænangen", "Målselv", "Bardu", "Salangen", "Lavangen", "Gratangen", "Kvæfjord", "Dyrøy", "Sørreisa"], "Finnmark": ["Alta", "Hammerfest", "Vadsø", "Vardø", "Kirkenes", "Sør-Varanger", "Tana", "Nesseby", "Karasjok", "Kautokeino", "Porsanger", "Lebesby", "Gamvik", "Berlevåg", "Båtsfjord", "Nordkapp", "Honningsvåg", "Måsøy", "Hasvik", "Loppa"], "Oslo": ["Oslo"], "Svalbard": ["Longyearbyen"]};
+function compactCities(country, cities){
+  const list = Array.isArray(cities) ? cities : [];
+  const all = CITIES[country] || [];
+  const have = new Set(list);
+  if(all.length > 1 && all.every(c => have.has(c))) return [country];
+  if(country !== 'Norway') return list.slice();
+  const used = new Set(), out = [];
+  Object.keys(NO_COUNTIES).forEach(county=>{
+    const members = NO_COUNTIES[county];
+    if(members.length > 1 && members.every(c => have.has(c))){ out.push(county); members.forEach(c => used.add(c)); }
+  });
+  list.forEach(c => { if(!used.has(c)) out.push(c); });
+  return out;
+}
+// One list of labels for a whole service (it can cover several countries).
+function serviceAreaLabels(svc){
+  const locs = (svc && svc.locations && svc.locations.length) ? svc.locations : [{ country: svc && svc.country, cities: (svc && svc.cities) || [] }];
+  return locs.flatMap(loc => compactCities(loc.country, loc.cities));
+}
+
 /* ---------------- Render: browsing country grid ---------------- */
 function countryStats(name){
   let ms = []; try{ ms = myServices; }catch(e){}
@@ -5038,7 +5061,7 @@ async function shareService(service){
   if(!service) return;
   const url = serviceShareUrl(service);
   const title = service.name + ' – Fixvice';
-  const text = (service.name || '') + ' (' + (service.cities || []).slice(0,3).join(', ') + ') on Fixvice';
+  const text = (service.name || '') + ' (' + serviceAreaLabels(service).slice(0,3).join(', ') + ') on Fixvice';
   try{
     if(navigator.share){ await navigator.share({ title, text, url }); track('share', { id: service.id, how:'native' }); return; }
   }catch(e){ if(e && e.name === 'AbortError') return; }
@@ -5100,7 +5123,7 @@ function openServiceDetail(service, lang){
       <div class="diico">${ic('pin')}</div>
       <div style="flex:1;">
         <div class="dilabel">${t(lang,'activeInLabel')}</div>
-        <div class="divalue"><div class="citychiplist">${service.cities.map(city=>`<span class="mysvc-citychip">${escapeHtml(city)}</span>`).join('')}</div></div>
+        <div class="divalue"><div class="citychiplist">${serviceAreaLabels(service).map(city=>`<span class="mysvc-citychip">${escapeHtml(city)}</span>`).join('')}</div></div>
       </div>
     </div>`;
 
@@ -7816,7 +7839,7 @@ function renderMyServices(lang){
     const catDef = CATS.find(c=>c.key === s.cat);
     const icoKey = catDef ? catDef.icoKey : 'briefcase';
     const dateStr = new Date(s.createdAt).toLocaleDateString(LOCALE_MAP[s.lang] || 'en-GB', {day:'numeric', month:'short', year:'numeric'});
-    const cityChips = s.cities.map(city=>`<span class="mysvc-citychip">${escapeHtml(city)}</span>`).join('');
+    const cityChips = serviceAreaLabels(s).map(city=>`<span class="mysvc-citychip">${escapeHtml(city)}</span>`).join('');
     // Several customers can now have separate conversations with this
     // listing, so "the last message" means the most recent one across all
     // of them, and the count below is customers, not raw messages.
